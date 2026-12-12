@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e36">
+  <title>RwandaSphere | Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script defer src="./admin.js"></script>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">R<span>•</span></div>
+      <p class="eyebrow">RWANDASPHERE CONTROL CENTRE</p>
+      <h1>Welcome back.</h1>
+      <p class="muted">Sign in with your platform administrator account.</p>
+      <form id="loginForm" class="stack">
+        <label>Email address<input id="loginEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="btn btn-primary full" type="submit">Sign in to dashboard</button>
+      </form>
+      <p id="loginMessage" class="notice" aria-live="polite"></p>
+      <a class="back-link" href="../index.html">← Back to RwandaSphere</a>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="./admin.html"><span class="brand-mark small">R<span>•</span></span><span>RwandaSphere<small>ADMIN STUDIO</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview"><span>◫</span> Overview</button>
+        <button class="nav-item" data-view="places"><span>⌂</span> Institutions</button>
+        <button class="nav-item" data-view="managers"><span>♙</span> Managers</button>
+        <button class="nav-item" data-view="photos"><span>▧</span> Photos</button>
+        <button class="nav-item" data-view="reviews"><span>✳</span> Reviews <b id="pendingBadge" class="nav-count">0</b></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="admin-chip"><div class="avatar" id="userAvatar">A</div><div><strong id="userEmail">Administrator</strong><small>Platform administrator</small></div></div>
+        <button id="signOutBtn" class="signout">↗ Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuToggle" class="menu-toggle" aria-label="Open navigation">☰</button>
+        <div><p class="eyebrow" id="pageEyebrow">YOUR PLATFORM AT A GLANCE</p><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-actions"><span class="live-dot">All systems connected</span><a class="public-link" href="../index.html" target="_blank" rel="noreferrer">View website ↗</a></div>
+      </header>
+
+      <section id="view-overview" class="view">
+        <div class="welcome-banner">
+          <div><p class="eyebrow light">RWANDASPHERE / ADMIN</p><h2>Make every discovery<br>worth remembering.</h2><p>Manage places, people, photos and community trust from one workspace.</p></div>
+          <div class="banner-orbit"><span>R</span><i></i><b></b></div>
+        </div>
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-icon mint">⌂</span><p>Total institutions</p><strong id="statPlaces">—</strong><small>Across your directory</small></article>
+          <article class="stat-card"><span class="stat-icon lime">♙</span><p>Registered users</p><strong id="statUsers">—</strong><small>Community accounts</small></article>
+          <article class="stat-card"><span class="stat-icon coral">✳</span><p>Pending reviews</p><strong id="statReviews">—</strong><small>Awaiting moderation</small></article>
+          <article class="stat-card"><span class="stat-icon blue">▧</span><p>Active assignments</p><strong id="statManagers">—</strong><small>Institution managers</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h2>What would you like to do?</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="places"><span class="quick-icon">＋</span><strong>Add an institution</strong><small>Register a hotel, restaurant or attraction.</small><span class="quick-arrow">→</span></button>
+          <button class="quick-card" data-go="managers"><span class="quick-icon lime-bg">♙</span><strong>Assign a manager</strong><small>Give a registered user access to a place.</small><span class="quick-arrow">→</span></button>
+          <button class="quick-card" data-go="photos"><span class="quick-icon coral-bg">▧</span><strong>Update photos</strong><small>Choose cover images and manage galleries.</small><span class="quick-arrow">→</span></button>
+          <button class="quick-card" data-go="reviews"><span class="quick-icon blue-bg">✳</span><strong>Moderate reviews</strong><small>Review community submissions.</small><span class="quick-arrow">→</span></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Recently added institutions</h2></div><button class="text-button" data-go="places">View all →</button></div>
+        <div class="table-card"><div id="recentPlaces" class="empty-state">Loading institutions…</div></div>
+      </section>
+
+      <section id="view-places" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">DIRECTORY MANAGEMENT</p><h2>Institutions</h2><p class="muted">Create and maintain the places people discover on RwandaSphere.</p></div><button id="addPlaceBtn" class="btn btn-primary">＋ Add institution</button></div>
+        <div class="toolbar"><input id="placeSearch" type="search" placeholder="Search institutions…"><select id="placeStatusFilter"><option value="">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></div>
+        <div class="table-card"><div id="placesTable" class="empty-state">Loading institutions…</div></div>
+      </section>
+
+      <section id="view-managers" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">ACCESS CONTROL</p><h2>Manager assignments</h2><p class="muted">Assign registered users to manage specific institutions.</p></div></div>
+        <div class="content-grid">
+          <form id="assignForm" class="panel stack">
+            <div><p class="eyebrow">NEW ASSIGNMENT</p><h3>Assign an institution manager</h3><p class="muted small">Only existing registered profiles can be assigned.</p></div>
+            <label>Institution<select id="assignPlace" required><option value="">Choose an institution</option></select></label>
+            <label>Registered user<select id="assignUser" required><option value="">Choose a user</option></select></label>
+            <label>Permission<select id="assignPermission"><option value="manager">Manager — manage place information and photos</option><option value="editor">Editor — edit permitted place content</option></select></label>
+            <button class="btn btn-primary" type="submit">Create assignment</button>
+            <p id="assignMessage" class="notice" aria-live="polite"></p>
+          </form>
+          <div class="panel"><p class="eyebrow">CURRENT ACCESS</p><h3>Active assignments</h3><div id="assignmentsList" class="list-loading">Loading assignments…</div></div>
+        </div>
+      </section>
+
+      <section id="view-photos" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">VISUAL STORYTELLING</p><h2>Photo studio</h2><p class="muted">Upload an institution cover photo or add an image to its gallery.</p></div></div>
+        <form id="photoForm" class="panel photo-form stack">
+          <label>Choose institution<select id="photoPlace" required><option value="">Choose an institution</option></select></label>
+          <label>Image file<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <label>Caption<input id="photoCaption" type="text" maxlength="160" placeholder="Describe this photo (optional)"></label>
+          <label class="check-row"><input id="photoAsCover" type="checkbox" checked> Set as the institution's cover photo</label>
+          <button class="btn btn-primary" type="submit">Upload photo</button>
+          <p class="muted small">Use photos you own, have permission to use, or that are appropriately licensed. Maximum upload size is controlled by your Supabase bucket settings.</p>
+          <p id="photoMessage" class="notice" aria-live="polite"></p>
+        </form>
+        <div class="section-heading"><div><p class="eyebrow">LIBRARY</p><h2>Uploaded photos</h2></div></div>
+        <div id="photoGallery" class="photo-grid"><div class="empty-state">Choose an institution to view its photos.</div></div>
+      </section>
+
+      <section id="view-reviews" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">COMMUNITY TRUST</p><h2>Review moderation</h2><p class="muted">Approve appropriate reviews or reject submissions that violate your review rules.</p></div><select id="reviewFilter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All reviews</option></select></div>
+        <div id="reviewsList" class="review-list">Loading reviews…</div>
+      </section>
+      <div id="globalMessage" class="global-message" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="placeDialog" class="modal">
+    <form id="placeForm" method="dialog" class="stack">
+      <div class="modal-head"><div><p class="eyebrow">DIRECTORY</p><h2 id="placeDialogTitle">Add institution</h2></div><button type="button" class="icon-button" id="closePlaceDialog">×</button></div>
+      <input id="editPlaceId" type="hidden">
+      <label>Institution name<input id="placeName" required maxlength="140" placeholder="e.g. Kigali Serena Hotel"></label>
+      <label>Category<select id="placeCategory" required><option value="">Choose category</option></select></label>
+      <label>Description<textarea id="placeDescription" rows="3" placeholder="Tell visitors what makes this place special."></textarea></label>
+      <div class="form-two"><label>City<input id="placeCity" placeholder="Kigali"></label><label>District<input id="placeDistrict" placeholder="Nyarugenge"></label></div>
+      <label>Address<input id="placeAddress" placeholder="Street or neighbourhood"></label>
+      <div class="form-two"><label>Phone<input id="placePhone" type="tel"></label><label>Email<input id="placeEmail" type="email"></label></div>
+      <label>Website<input id="placeWebsite" type="url" placeholder="https://example.com"></label>
+      <label>Status<select id="placeStatus"><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></label>
+      <div class="modal-actions"><button type="button" id="cancelPlace" class="btn btn-quiet">Cancel</button><button type="submit" class="btn btn-primary">Save institution</button></div>
+      <p id="placeFormMessage" class="notice"></p>
+    </form>
+  </dialog>
+</body>
+</html>

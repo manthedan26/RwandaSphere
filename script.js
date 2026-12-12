@@ -80,16 +80,37 @@
     $("reviewForm").reset();
   }
   function openAuth(mode="signin"){
-    state.authMode=mode;$("authTitle").textContent=mode==="signin"?"Welcome back":"Create your account";
-    $("authSubmit").textContent=mode==="signin"?"Sign in":"Create account";
-    $("authNameWrap").classList.toggle("hidden",mode==="signin");
-    $("authSwitch").textContent=mode==="signin"?"New to RwandaSphere? Create an account":"Already registered? Sign in";
-    $("authMessage").textContent="";$("authModal").classList.add("open");document.body.style.overflow="hidden";
+    state.authMode=mode;
+    const resetRequest=mode==="reset-request", updatePassword=mode==="update-password", signup=mode==="signup";
+    $("authTitle").textContent=resetRequest?"Reset your password":updatePassword?"Choose a new password":signup?"Create your account":"Welcome back";
+    $("authSubmit").textContent=resetRequest?"Send reset email":updatePassword?"Save new password":signup?"Create account":"Sign in";
+    $("authPassword").autocomplete=updatePassword?"new-password":"current-password";
+    $("authPassword").placeholder=updatePassword?"Enter your new password":"At least 6 characters";
+    $("authNameWrap").classList.toggle("hidden",!signup);
+    $("authForgot").classList.toggle("hidden",mode!=="signin");
+    $("authSwitch").classList.toggle("hidden",resetRequest||updatePassword);
+    $("authSwitch").textContent=signup?"Already registered? Sign in":"New to RwandaSphere? Create an account";
+    $("authMessage").textContent="";
+    $("authModal").classList.add("open");document.body.style.overflow="hidden";
   }
   async function authSubmit(e){
     e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value;
     $("authMessage").textContent="Please wait…";
     let result;
+    if(state.authMode==="reset-request"){
+      result=await state.db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+      if(result.error){$("authMessage").textContent=result.error.message;return;}
+      $("authMessage").textContent="If this email belongs to an account, a password reset link has been sent. Check your inbox and spam folder.";
+      return;
+    }
+    if(state.authMode==="update-password"){
+      result=await state.db.auth.updateUser({password});
+      if(result.error){$("authMessage").textContent=result.error.message;return;}
+      $("authMessage").textContent="Your password has been updated. You can now sign in with it.";
+      state.authMode="signin";$("authPassword").value="";
+      setTimeout(()=>closeModal("authModal"),1400);
+      return;
+    }
     if(state.authMode==="signin")result=await state.db.auth.signInWithPassword({email,password});
     else result=await state.db.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()}}});
     if(result.error){$("authMessage").textContent=result.error.message;return;}
@@ -109,6 +130,7 @@
     $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});
     $("authButton").addEventListener("click",()=>openAuth());
     $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
+    $("authForgot").addEventListener("click",()=>openAuth("reset-request"));
     $("authForm").addEventListener("submit",authSubmit);
     $("signOutButton").addEventListener("click",async()=>{await state.db.auth.signOut();state.user=null;renderUser();});
     $("closeDetail").addEventListener("click",()=>closeModal("detailModal"));
@@ -117,7 +139,11 @@
     $("menuToggle").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
     $("navLinks").addEventListener("click",e=>{if(e.target.closest("a"))$("navLinks").classList.remove("open");});
     state.db.auth.getSession().then(({data})=>{state.user=data.session?.user||null;renderUser();});
-    state.db.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;renderUser();});
+    state.db.auth.onAuthStateChange((event,session)=>{
+      state.user=session?.user||null;renderUser();
+      if(event==="PASSWORD_RECOVERY")openAuth("update-password");
+    });
+    $("year").textContent=new Date().getFullYear();
     load().catch(err=>{$("placeGrid").innerHTML='<div class="no-results"><h3>We could not load the directory</h3><p>'+esc(err.message||"Please try again later.")+'</p></div>';});
   }
   document.addEventListener("DOMContentLoaded",init);

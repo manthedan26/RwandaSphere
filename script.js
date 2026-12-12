@@ -87,6 +87,8 @@
     $("authPassword").autocomplete=updatePassword?"new-password":"current-password";
     $("authPassword").placeholder=updatePassword?"Enter your new password":"At least 6 characters";
     $("authNameWrap").classList.toggle("hidden",!signup);
+    $("authPasswordWrap").classList.toggle("hidden",resetRequest);
+    $("authPassword").required=!resetRequest;
     $("authForgot").classList.toggle("hidden",mode!=="signin");
     $("authSwitch").classList.toggle("hidden",resetRequest||updatePassword);
     $("authSwitch").textContent=signup?"Already registered? Sign in":"New to RwandaSphere? Create an account";

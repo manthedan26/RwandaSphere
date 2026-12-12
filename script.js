@@ -1,0 +1,124 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { db:null, places:[], categories:[], reviews:[], category:"all", query:"", user:null, selected:null, authMode:"signin" };
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const categoryIcon = (name="") => { const n=name.toLowerCase(); if(n.includes("hotel"))return "⌂"; if(n.includes("restaurant")||n.includes("food"))return "✳"; if(n.includes("coffee")||n.includes("cafe"))return "☕"; if(n.includes("attraction")||n.includes("tour"))return "✦"; return "R"; };
+  const photoUrl = (path) => { if(!path)return ""; if(/^https?:\/\//i.test(path))return path; return state.db.storage.from("place-photos").getPublicUrl(path).data.publicUrl; };
+  const categoryName = (id) => state.categories.find(c=>c.id===id)?.name || "Rwanda discovery";
+  const average = (id) => { const list=state.reviews.filter(r=>r.place_id===id); return list.length ? (list.reduce((s,r)=>s+Number(r.rating||0),0)/list.length) : 0; };
+  const reviewCount = (id) => state.reviews.filter(r=>r.place_id===id).length;
+  function card(p){
+    const cat=categoryName(p.category_id), photo=photoUrl(p.cover_photo_path), avg=average(p.id), count=reviewCount(p.id);
+    return `<article class="place-card">
+      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\')">':''}
+        <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span></div>
+        <span class="image-tag">${esc(cat)}</span>
+      </div>
+      <div class="card-body"><div class="card-top"><div><div class="card-category">${esc(cat)}</div><h3>${esc(p.name)}</h3></div></div>
+      <div class="location">⌖ ${esc([p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</div>
+      <div class="rating"><span class="stars">${avg? "★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg)):"☆☆☆☆☆"}</span><b>${avg?avg.toFixed(1):"New"}</b><small>(${count} ${count===1?"review":"reviews"})</small></div>
+      <div class="card-foot"><span>${p.cover_photo_path?"Community photo":"Photo coming soon"}</span><button class="text-link" data-open-place="${esc(p.id)}">Explore place →</button></div></div></article>`;
+  }
+  function renderCategories(){
+    const all=[{id:"all",name:"All places"}].concat(state.categories);
+    $("categoryFilters").innerHTML=all.map(c=>`<button class="category-chip ${state.category===c.id?"active":""}" data-category="${esc(c.id)}">${esc(c.name)}</button>`).join("");
+  }
+  function renderPlaces(){
+    const q=state.query.toLowerCase();
+    const rows=state.places.filter(p=>{
+      const c=categoryName(p.category_id);
+      const matchCat=state.category==="all"||p.category_id===state.category;
+      const matchText=[p.name,p.city,p.district,p.address,c,p.description].some(v=>String(v||"").toLowerCase().includes(q));
+      return matchCat&&matchText;
+    });
+    $("resultsCount").textContent=`Showing ${rows.length} of ${state.places.length} places`;
+    $("placeGrid").innerHTML=rows.length?rows.map(card).join(""):`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;
+  }
+  function renderUser(){
+    $("authButton").textContent=state.user?"My account":"Sign in";
+    $("userLabel").textContent=state.user?(state.user.email||"Signed in"):"";
+    $("signOutButton").classList.toggle("hidden",!state.user);
+  }
+  async function load(){
+    $("placeGrid").innerHTML='<div class="no-results"><h3>Discovering Rwanda…</h3><p>Loading places from the RwandaSphere directory.</p></div>';
+    const [cats,places,reviews]=await Promise.all([
+      state.db.from("categories").select("id,name,slug").order("name"),
+      state.db.from("places").select("id,name,slug,category_id,description,city,district,address,phone,website,email,cover_photo_path,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(150),
+      state.db.from("reviews").select("id,place_id,reviewer_id,rating,title,comment,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(500)
+    ]);
+    if(cats.error)console.warn("Categories:",cats.error.message);
+    if(places.error)throw places.error;
+    if(reviews.error)console.warn("Reviews:",reviews.error.message);
+    state.categories=cats.data||[];state.places=places.data||[];state.reviews=reviews.data||[];
+    renderCategories();renderPlaces();
+  }
+  function openPlace(id){
+    const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;
+    const photo=photoUrl(p.cover_photo_path),avg=average(p.id),count=reviewCount(p.id),cat=categoryName(p.category_id);
+    const list=state.reviews.filter(r=>r.place_id===p.id).slice(0,8);
+    const website=p.website&&/^https?:\/\//i.test(p.website)?p.website:"";
+    $("detailTitle").textContent=p.name;
+    $("detailBody").innerHTML=`
+      <div class="detail-photo">${photo?'<img src="'+esc(photo)+'" alt="'+esc(p.name)+'">':'<div class="photo-placeholder"><span class="placeholder-letter">'+esc(categoryIcon(cat))+'</span></div>'}</div>
+      <div class="eyebrow">${esc(cat)}</div><div class="detail-meta"><span>⌖ ${esc([p.address,p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</span><span>★ ${avg?avg.toFixed(1)+" / 5":"Not rated yet"} · ${count} reviews</span></div>
+      <p class="detail-description">${esc(p.description||"More information about this place will be added soon.")}</p>
+      <div class="detail-actions">${website?'<a class="btn btn-dark" href="'+esc(website)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a>':""}${p.phone?'<a class="btn btn-outline" href="tel:'+esc(p.phone)+'">Call institution</a>':""}</div>
+      <div class="review-block"><h3>Visitor reviews</h3>${list.length?list.map(r=>'<div class="review-item"><strong>'+esc(r.title||"Visitor review")+' · <span class="stars">'+ "★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+'</span></strong><p>'+esc(r.comment)+'</p><small>'+new Date(r.created_at).toLocaleDateString()+'</small></div>').join(""):'<p class="detail-description">No approved reviews yet. You can be the first to share a helpful experience.</p>'}</div>
+      <div class="review-form"><h3>Share your experience</h3>${state.user?'<form id="reviewForm"><label>Rating<select id="reviewRating" required><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select></label><label>Review title<input id="reviewTitle" maxlength="100" placeholder="Summarise your experience"></label><label>Your review<textarea id="reviewComment" required minlength="10" maxlength="1500" placeholder="Share useful details about your visit…"></textarea></label><button class="btn btn-green" type="submit">Submit review</button><p id="reviewMessage" class="form-message"></p></form>':'<p class="detail-description">Sign in to submit a review. Reviews are checked before appearing publicly.</p><button class="btn btn-green" id="detailSignIn">Sign in to review</button>'}</div>`;
+    $("detailModal").classList.add("open");document.body.style.overflow="hidden";
+    $("reviewForm")?.addEventListener("submit",submitReview);
+    $("detailSignIn")?.addEventListener("click",()=>{closeModal("detailModal");openAuth("signin");});
+  }
+  async function submitReview(e){
+    e.preventDefault();const message=$("reviewMessage");message.textContent="Submitting your review…";
+    const payload={place_id:state.selected.id,reviewer_id:state.user.id,rating:Number($("reviewRating").value),title:$("reviewTitle").value.trim()||null,comment:$("reviewComment").value.trim(),status:"pending",updated_at:new Date().toISOString()};
+    const {error}=await state.db.from("reviews").insert(payload);
+    if(error){message.textContent=error.message;return;}
+    message.textContent="Thank you. Your review has been submitted for moderation.";
+    $("reviewForm").reset();
+  }
+  function openAuth(mode="signin"){
+    state.authMode=mode;$("authTitle").textContent=mode==="signin"?"Welcome back":"Create your account";
+    $("authSubmit").textContent=mode==="signin"?"Sign in":"Create account";
+    $("authNameWrap").classList.toggle("hidden",mode==="signin");
+    $("authSwitch").textContent=mode==="signin"?"New to RwandaSphere? Create an account":"Already registered? Sign in";
+    $("authMessage").textContent="";$("authModal").classList.add("open");document.body.style.overflow="hidden";
+  }
+  async function authSubmit(e){
+    e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value;
+    $("authMessage").textContent="Please wait…";
+    let result;
+    if(state.authMode==="signin")result=await state.db.auth.signInWithPassword({email,password});
+    else result=await state.db.auth.signUp({email,password,options:{data:{display_name:$("authName").value.trim()}}});
+    if(result.error){$("authMessage").textContent=result.error.message;return;}
+    state.user=result.data.user||null;renderUser();
+    $("authMessage").textContent=state.authMode==="signin"?"Signed in successfully.":"Account created. Check your email if confirmation is required.";
+    if(state.user) setTimeout(()=>closeModal("authModal"),800);
+  }
+  function closeModal(id){$(id).classList.remove("open");document.body.style.overflow="";}
+  function init(){
+    const url=window.RWANDASPHERE_SUPABASE_URL,key=window.RWANDASPHERE_SUPABASE_ANON_KEY;
+    if(!url||!key||url.includes("YOUR_")||key.includes("YOUR_")){$("placeGrid").innerHTML='<div class="no-results"><h3>Directory connection not configured</h3><p>Ask the platform administrator to complete the public Supabase configuration.</p></div>';return;}
+    if(!window.supabase?.createClient){$("placeGrid").innerHTML='<div class="no-results"><h3>Connection library unavailable</h3><p>Please refresh when your internet connection is available.</p></div>';return;}
+    state.db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();renderPlaces();});
+    $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
+    $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
+    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});
+    $("authButton").addEventListener("click",()=>openAuth());
+    $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
+    $("authForm").addEventListener("submit",authSubmit);
+    $("signOutButton").addEventListener("click",async()=>{await state.db.auth.signOut();state.user=null;renderUser();});
+    $("closeDetail").addEventListener("click",()=>closeModal("detailModal"));
+    $("closeAuth").addEventListener("click",()=>closeModal("authModal"));
+    ["detailModal","authModal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target.id===id)closeModal(id);}));
+    $("menuToggle").addEventListener("click",()=>$("navLinks").classList.toggle("open"));
+    $("navLinks").addEventListener("click",e=>{if(e.target.closest("a"))$("navLinks").classList.remove("open");});
+    state.db.auth.getSession().then(({data})=>{state.user=data.session?.user||null;renderUser();});
+    state.db.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;renderUser();});
+    load().catch(err=>{$("placeGrid").innerHTML='<div class="no-results"><h3>We could not load the directory</h3><p>'+esc(err.message||"Please try again later.")+'</p></div>';});
+  }
+  document.addEventListener("DOMContentLoaded",init);
+})();

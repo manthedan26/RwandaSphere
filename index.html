@@ -1,46 +1,44 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RwandaSphere | Discover Rwanda</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4eee3;
-      color: #172e36;
-      text-align: center;
-    }
-    header {
-      background: #167a65;
-      color: white;
-      padding: 22px;
-    }
-    main { padding: 70px 20px; }
-    h1 { font-size: 42px; }
-    p { font-size: 18px; }
-    a {
-      display: inline-block;
-      background: #d7f28a;
-      color: #172e36;
-      padding: 14px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e36">
+  <meta name="description" content="Discover hotels, restaurants, coffee shops and places across Rwanda. Explore places and share helpful visitor reviews with RwandaSphere.">
+  <title>RwandaSphere — Discover. Review. Trust.</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script defer src="./script.js"></script>
 </head>
 <body>
-  <header>
-    <h2>RwandaSphere</h2>
-    Discover. Review. Trust.
-  </header>
+  <div class="top-strip"><div class="wrap"><span><strong>RWANDASPHERE</strong> &nbsp; YOUR GUIDE TO PLACES IN RWANDA</span><span>Discover locally. Choose confidently.</span></div></div>
+  <header class="site-header"><div class="wrap nav">
+    <a class="brand" href="./index.html"><span class="brand-mark">R</span><span>RwandaSphere<small>DISCOVER. REVIEW. TRUST.</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+    <nav class="nav-links" id="navLinks"><a href="#discover">Explore places</a><a href="#about">About us</a><a href="#how">How it works</a></nav>
+    <div class="nav-actions"><span class="user-label" id="userLabel"></span><button class="btn btn-outline hidden" id="signOutButton">Sign out</button><button class="btn btn-dark" id="authButton">Sign in</button></div>
+  </div></header>
   <main>
-    <h1>Discover the Beauty of Rwanda</h1>
-    <p>Explore hotels, restaurants, coffee shops and amazing places across Rwanda.</p>
-    <a href="admin/admin.html">Administrator Dashboard</a>
+    <section class="hero"><div class="wrap hero-grid">
+      <div><div class="eyebrow">A world of Rwanda, in one place</div><h1>Find your next <em>favourite</em> place.</h1>
+        <p class="hero-copy">Explore hotels, restaurants, coffee shops and memorable places across Rwanda. Discover useful details and learn from visitor experiences.</p>
+        <form class="search-panel" id="searchForm"><span class="search-icon">⌕</span><input id="searchInput" type="search" placeholder="Search a place, city or category…" aria-label="Search places"><button class="btn btn-green" type="submit">Explore</button></form>
+        <div class="hero-note">Search the RwandaSphere directory and discover somewhere new.</div>
+        <div class="trust-row"><div class="trust-item"><b>Explore</b>Places across Rwanda</div><div class="trust-item"><b>Compare</b>Helpful visitor feedback</div><div class="trust-item"><b>Share</b>Your own experience</div></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-orbit"><div class="art-core">R</div><span class="art-dot dot-one">✦</span><span class="art-dot dot-two">☕</span><span class="art-dot dot-three">⌖</span></div><div class="art-label label-top">Discover Rwanda</div><div class="art-label label-bottom">Local experiences<small>Made easier to find</small></div></div>
+    </div></section>
+    <section class="section" id="discover"><div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">Explore the directory</div><h2>Places worth discovering</h2><p>Browse the directory or filter by the kind of place you are looking for.</p></div></div>
+      <div class="category-row" id="categoryFilters"><button class="category-chip active" data-category="all">All places</button></div>
+      <div class="results-meta" id="resultsCount">Loading places…</div>
+      <div class="place-grid" id="placeGrid"><div class="no-results"><h3>Loading RwandaSphere…</h3><p>Connecting to the place directory.</p></div></div>
+    </div></section>
+    <section class="feature-band" id="how"><div class="wrap feature-inner"><div><h2>Discover with more confidence.</h2><p>Explore place information, read approved reviews and share useful experiences.<br>Reviews are moderated before they appear publicly.</p></div><div class="feature-points"><span><b>01</b>Search places</span><span><b>02</b>Explore details</span><span><b>03</b>Share feedback</span></div></div></section>
+    <section class="section" id="about"><div class="wrap about-grid"><div class="about-panel"><div class="eyebrow">A clearer way to explore</div><h3>Discover more of what makes Rwanda special.</h3><p>From a coffee stop to a weekend stay, find places and useful information in one directory.</p></div><div class="about-copy"><div class="eyebrow">About RwandaSphere</div><h2>Discover. Review. Trust.</h2><p>RwandaSphere is a place-discovery directory designed to help people explore businesses and destinations across Rwanda. Our goal is to make useful place information easier to find and visitor feedback easier to understand.</p><p>Information and photos are added to the directory by the platform team and, as the community grows, by participating institutions and visitors.</p><a class="btn btn-green" href="#discover">Start exploring</a></div></div></section>
   </main>
-</body>
-</html>
+  <footer class="footer"><div class="wrap"><div class="footer-main"><div><a class="brand" href="./index.html"><span class="brand-mark">R</span><span>RwandaSphere<small>DISCOVER. REVIEW. TRUST.</small></span></a><p>Helping people discover places and experiences across Rwanda through a growing community directory.</p></div><div class="footer-links"><a href="#discover">Explore places</a><a href="#about">About</a><a href="./admin.html">Administrator access</a></div></div><div class="copyright">© <span id="year"></span> RwandaSphere. Discover responsibly and share helpful, respectful reviews.</div></div></footer>
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><div class="modal-card"><div class="modal-head"><h2 id="detailTitle">Place details</h2><button class="close-btn" id="closeDetail" aria-label="Close">×</button></div><div class="modal-content" id="detailBody"></div></div></div>
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal-card" style="max-width:440px"><div class="modal-head"><h2 id="authTitle">Welcome back</h2><button class="close-btn" id="closeAuth" aria-label="Close">×</button></div><form class="auth-form" id="authForm"><label id="authNameWrap" class="hidden">Your display name<input id="authName" maxlength="70" placeholder="How should we display your name?"></label><label>Email address<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters"></label><button class="btn btn-green" id="authSubmit" type="submit">Sign in</button><p class="form-message" id="authMessage" aria-live="polite"></p><button class="auth-switch" id="authSwitch" type="button">New to RwandaSphere? Create an account</button></form></div></div>
+</body></html>

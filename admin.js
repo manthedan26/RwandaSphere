@@ -116,30 +116,58 @@
     if(error){notify(fail(error));return;}await loadCore();notify("Manager access revoked.");
   }
   async function uploadPhoto(e){
-    e.preventDefault();msg("photoMessage","Uploading photo…");
-    const placeId=$("photoPlace").value,file=$("photoFile").files[0],caption=$("photoCaption").value.trim(),asCover=$("photoAsCover").checked;
-    if(!placeId||!file){msg("photoMessage","Choose an institution and an image.",true);return;}
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){msg("photoMessage","Use a JPG, PNG or WebP image.",true);return;}
+    e.preventDefault();
+    const placeId=$("photoPlace").value;
+    const files=Array.from($("photoFile").files||[]);
+    const caption=$("photoCaption").value.trim();
+    const asCover=$("photoAsCover").checked;
+    if(!placeId||!files.length){msg("photoMessage","Choose an institution and at least one image.",true);return;}
+    if(files.length>20){msg("photoMessage","Choose no more than 20 images in one batch.",true);return;}
+    const invalid=files.find(file=>!["image/jpeg","image/png","image/webp"].includes(file.type));
+    if(invalid){msg("photoMessage","All selected files must be JPG, PNG or WebP.",true);return;}
+    const {data:existingPhotos,error:orderErr}=await db().from("place_photos").select("display_order").eq("place_id",placeId);
+    if(orderErr){msg("photoMessage",fail(orderErr),true);return;}
+    let nextOrder=(existingPhotos||[]).reduce((max,row)=>Math.max(max,Number(row.display_order)||0),0)+1;
+    let uploaded=0, firstCoverPath=null;
+    $("uploadProgress").textContent="Preparing "+files.length+" photos…";
+    msg("photoMessage","Uploading photos. Please keep this page open…");
+    const button=$("photoForm").querySelector('button[type="submit"]');
+    button.disabled=true;
     try{
-      const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");
-      const path=`places/${placeId}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
-      const {error:upErr}=await db().storage.from("place-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
-      if(upErr)throw upErr;
-      if(asCover){
-        const {error:clearErr}=await db().from("place_photos").update({is_cover:false}).eq("place_id",placeId);
-        if(clearErr)throw clearErr;
+      for(let i=0;i<files.length;i++){
+        const file=files[i];
+        const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");
+        const path=`places/${placeId}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+        const {error:upErr}=await db().storage.from("place-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+        if(upErr)throw new Error(file.name+": "+upErr.message);
+        const makeCover=asCover&&i===0;
+        const {data:photoRow,error:rowErr}=await db().from("place_photos").insert({
+          place_id:placeId,storage_path:path,caption:caption||null,is_cover:makeCover,display_order:nextOrder++,uploaded_by:state.user.id
+        }).select("id").single();
+        if(rowErr){
+          await db().storage.from("place-photos").remove([path]);
+          throw new Error(file.name+": "+rowErr.message);
+        }
+        if(makeCover){
+          const {error:clearErr}=await db().from("place_photos").update({is_cover:false}).eq("place_id",placeId).neq("id",photoRow.id);
+          if(clearErr)throw clearErr;
+          const {error:coverErr}=await db().from("places").update({cover_photo_path:path,updated_at:new Date().toISOString()}).eq("id",placeId);
+          if(coverErr)throw coverErr;
+          firstCoverPath=path;
+        }
+        uploaded++;
+        $("uploadProgress").textContent=`Uploaded ${uploaded} of ${files.length} photos…`;
       }
-      const {data:existingPhotos,error:orderErr}=await db().from("place_photos").select("display_order").eq("place_id",placeId);
-      if(orderErr)throw orderErr;
-      const nextOrder=(existingPhotos||[]).reduce((max,row)=>Math.max(max,Number(row.display_order)||0),0)+1;
-      const {error:rowErr}=await db().from("place_photos").insert({place_id:placeId,storage_path:path,caption:caption||null,is_cover:asCover,display_order:nextOrder,uploaded_by:state.user.id});
-      if(rowErr)throw rowErr;
-      if(asCover){
-        const {error:coverErr}=await db().from("places").update({cover_photo_path:path,updated_at:new Date().toISOString()}).eq("id",placeId);
-        if(coverErr)throw coverErr;
-      }
-      $("photoForm").reset();msg("photoMessage","Photo uploaded successfully.");await loadCore();await loadPhotoGallery();notify("Photo uploaded.");
-    }catch(err){msg("photoMessage",fail(err),true);}
+      $("photoForm").reset();
+      $("uploadProgress").textContent=`Successfully uploaded ${uploaded} photo${uploaded===1?"":"s"}.`;
+      msg("photoMessage","All selected photos were uploaded successfully.");
+      await loadCore();$("photoPlace").value=placeId;await loadPhotoGallery();
+      notify(uploaded+" photos uploaded.");
+    }catch(err){
+      $("uploadProgress").textContent=`Uploaded ${uploaded} of ${files.length} photos before the error.`;
+      msg("photoMessage",fail(err),true);
+      if(uploaded){await loadCore();$("photoPlace").value=placeId;await loadPhotoGallery();}
+    }finally{button.disabled=false;}
   }
   async function loadPhotoGallery(){
     const placeId=$("photoPlace").value;
@@ -148,7 +176,7 @@
     if(error){$("photoGallery").innerHTML=`<div class="empty-state">${esc(fail(error))}</div>`;return;}
     $("photoGallery").innerHTML=data.length?data.map(p=>{
       const {data:urlData}=db().storage.from("place-photos").getPublicUrl(p.storage_path);
-      return `<article class="photo-card"><img src="${esc(urlData.publicUrl)}" alt="${esc(p.caption||"Institution photo")}"><div class="photo-card-body"><strong>${p.is_cover?"★ Cover photo":"Gallery photo"}</strong><small>${esc(p.caption||"No caption")}</small><button class="mini-btn" data-delete-photo="${esc(p.id)}" data-storage-path="${esc(p.storage_path)}">Delete photo</button></div></article>`;
+      return `<article class="photo-card"><img src="${esc(urlData.publicUrl)}" alt="${esc(p.caption||"Institution photo")}" loading="lazy"><div class="photo-card-body"><strong>${p.is_cover?"★ Cover photo":"Gallery photo"}</strong><small>${esc(p.caption||"No caption")}</small><button class="mini-btn" data-delete-photo="${esc(p.id)}" data-storage-path="${esc(p.storage_path)}">Delete photo</button></div></article>`;
     }).join(""):`<div class="empty-state">No photos uploaded for this institution yet.</div>`;
   }
   async function deletePhoto(id,path){

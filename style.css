@@ -250,3 +250,57 @@ footer,.footer{background:#123d75;color:#fff}
 .social-links a:hover{background:#ffffff20;border-color:#ffffff70}
 .social-links a span{font-size:10px;font-weight:500;color:#d5e1ef;overflow-wrap:anywhere}
 @media(max-width:600px){.footer-social{width:100%;max-width:none}.social-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Full-width category sections and one-place-per-row cards */
+#placeGrid.place-grid{display:block;width:100%}
+#placeGrid>.category-section{display:block;width:100%;margin:0 0 34px;padding:0 0 30px;border-bottom:1px solid var(--line)}
+#placeGrid>.category-section:last-child{border-bottom:0;margin-bottom:0}
+.category-section-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px}
+.category-section-head h3{font:800 24px Manrope;letter-spacing:-.7px;margin:6px 0}
+.category-section-head p{font-size:12px;color:var(--muted);margin:0}
+.category-place-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%}
+.category-place-grid .place-card{display:grid;grid-template-columns:minmax(220px,30%) minmax(0,1fr);width:100%;min-height:210px}
+.category-place-grid .place-image{height:100%;min-height:210px}
+.category-place-grid .card-body{display:flex;flex-direction:column;justify-content:center;padding:20px 24px}
+.category-place-grid .place-card h3{font-size:20px}
+.category-place-grid .place-summary{max-width:850px}
+.category-place-grid .card-foot{margin-top:auto}
+@media(max-width:650px){
+  #placeGrid>.category-section{margin-bottom:26px;padding-bottom:22px}
+  .category-section-head{align-items:flex-start}
+  .category-section-head h3{font-size:20px}
+  .category-place-grid .place-card{grid-template-columns:1fr;min-height:0}
+  .category-place-grid .place-image{height:190px;min-height:190px}
+  .category-place-grid .card-body{padding:16px}
+  .category-place-grid .place-card h3{font-size:18px}
+}
+
+/* Prominent, accessible social buttons */
+.footer-main{display:grid;grid-template-columns:minmax(190px,1fr) minmax(150px,.7fr) minmax(340px,1.5fr);gap:34px}
+.footer-social{min-width:0}
+.social-heading h3{font:800 23px Manrope;margin:7px 0}
+.social-heading p{max-width:440px;margin:0 0 16px}
+.social-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.social-card{display:flex;align-items:center;gap:12px;min-height:70px;padding:12px 14px;border:1px solid #ffffff30;border-radius:15px;background:#ffffff0c;color:white;transition:transform .2s,background .2s,border-color .2s}
+.social-card:hover,.social-card:focus-visible{transform:translateY(-3px);background:#ffffff18;border-color:#ffffff80;outline:2px solid #d7f28a;outline-offset:2px}
+.social-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#ffffff18;color:#fff;font-size:25px;font-weight:800}
+.social-copy{display:grid;gap:4px;min-width:0}
+.social-copy strong{font-size:13px}
+.social-copy small{font-size:10px;color:#c1d2ca;overflow-wrap:anywhere}
+.social-arrow{margin-left:auto;font-size:18px;color:var(--lime)}
+.social-tiktok .social-icon{background:#24272a}
+.social-instagram .social-icon{background:#a83e75}
+.social-whatsapp .social-icon{background:#167b54}
+.social-email .social-icon{background:#426d83}
+.footer-credit{border-top:1px solid #ffffff12;margin-top:4px}
+@media(max-width:850px){
+  .footer-main{grid-template-columns:1fr 1fr}
+  .footer-social{grid-column:1/-1}
+}
+@media(max-width:520px){
+  .footer-main{grid-template-columns:1fr;gap:24px}
+  .footer-social{grid-column:auto}
+  .social-links{grid-template-columns:1fr}
+  .social-card{min-height:66px}
+}

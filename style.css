@@ -154,4 +154,18 @@ img{height:auto}
 .mini-feature-form .btn{white-space:nowrap;padding:10px 12px}.mini-feature-form.stacked{display:grid;grid-template-columns:1fr}.mini-feature-form textarea{min-height:68px;resize:vertical}.innovation-featured .mini-feature-form input{border:0}.feature-message{min-height:14px;font-size:10px!important;color:var(--green)!important}.innovation-featured .feature-message{color:var(--lime)!important}.feature-note{font-size:10px!important;color:#84938c!important}.feature-results{font-size:11px;color:var(--muted);margin-top:9px}.feature-result-row{padding:8px 0;border-top:1px solid #edf0e9;display:grid;gap:3px}.feature-result-row small{font-size:10px;color:var(--muted)}.feature-link{font-size:11px;color:var(--green);font-weight:800}.trust-mini{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:9px;color:#718078}.verified-pill{background:#e8f5e9;color:#176b43;border-radius:20px;padding:4px 7px;font-weight:800}.live-info{display:grid;gap:4px;padding:10px 12px;margin:9px 0;background:#f3f6ef;border-radius:10px;font-size:11px}.live-info span{color:#65736d;line-height:1.5}.trust-detail{font-size:11px;background:#eef5ec;padding:11px;border-radius:10px;margin:12px 0;color:var(--green)}
 @media(max-width:900px){.innovation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.innovation-grid{grid-template-columns:1fr;gap:10px}.innovation-card{padding:16px}.hero{background-position:58% center}.hero-art{opacity:.85}}
-\n.hero-photo-credit{color:#d7f28a;text-decoration:underline;text-underline-offset:2px;font-weight:700}\n
+
+.hero-photo-credit{color:#d7f28a;text-decoration:underline;text-underline-offset:2px;font-weight:700}
+
+/* RwandaSphere core directory polish */
+:root{--green:#087f5b;--green2:#066347;--coral:#ff765e;--lime:#e4f58b;--gold:#ffbf47}
+.btn-green{background:linear-gradient(135deg,#0c8d64,#06664e);box-shadow:0 8px 18px #087f5b2b}
+.category-chip.active,.category-chip:hover{background:#087f5b;border-color:#087f5b}
+.place-card:hover{border-color:#9dd9b7}
+.hero{background-image:linear-gradient(90deg,rgba(9,47,42,.78) 0%,rgba(9,47,42,.55) 48%,rgba(9,47,42,.14) 100%),url("https://images.pexels.com/photos/31466706/pexels-photo-31466706.jpeg?cs=srgb&dl=pexels-faustin-nkurunziza-2151028521-31466706.jpg&fm=jpg");background-size:cover;background-position:center 54%}
+.hero .search-panel{border:2px solid #ffffffb5;box-shadow:0 18px 45px #061c1c55}
+.hero .btn-green{background:#ff765e;color:#fff}
+.hero .trust-item b{color:#e4f58b}
+.review-photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.review-photos img{width:100px;height:82px;object-fit:cover;border-radius:10px;border:1px solid #e4e9df}
+@media(max-width:680px){.hero{background-position:60% center}.review-photos img{width:84px;height:72px}}

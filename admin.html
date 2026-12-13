@@ -27,7 +27,15 @@
         <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
         <button class="btn btn-primary full" type="submit">Sign in to dashboard</button>
       </form>
+      <button id="forgotPasswordBtn" class="text-button" type="button">Forgot your password?</button>
       <p id="loginMessage" class="notice" aria-live="polite"></p>
+      <form id="recoveryForm" class="stack hidden">
+        <p class="muted">Choose a new password for your administrator account.</p>
+        <label>New password<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+        <label>Confirm new password<input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter it again"></label>
+        <button class="btn btn-primary full" type="submit">Update password</button>
+        <p id="recoveryMessage" class="notice" aria-live="polite"></p>
+      </form>
       <a class="back-link" href="./index.html">← Back to RwandaSphere</a>
     </div>
   </div>

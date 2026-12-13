@@ -125,3 +125,7 @@ button,.btn,.nav-item,.mini-btn{touch-action:manipulation}
   .quick-grid{grid-template-columns:1fr}
   .photo-grid{grid-template-columns:1fr}
 }
+
+.review-photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.review-photos img{width:112px;height:88px;object-fit:cover;border-radius:10px;border:1px solid #e4e9df}
+.welcome-banner{background-image:linear-gradient(90deg,rgba(12,48,45,.94),rgba(12,48,45,.72)),url("https://images.pexels.com/photos/31466706/pexels-photo-31466706.jpeg?cs=srgb&dl=pexels-faustin-nkurunziza-2151028521-31466706.jpg&fm=jpg");background-size:cover;background-position:center}

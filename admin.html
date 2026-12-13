@@ -49,7 +49,7 @@
         <button class="nav-item" data-view="places"><span>⌂</span> Institutions</button>
         <button class="nav-item" data-view="managers"><span>♙</span> Managers</button>
         <button class="nav-item" data-view="photos"><span>▧</span> Photos</button>
-        <button class="nav-item" data-view="reviews"><span>✳</span> Reviews <b id="pendingBadge" class="nav-count">0</b></button>
+        <button class="nav-item" data-view="reviews"><span>✳</span> Reviews <b id="pendingBadge" class="nav-count">0</b></button><button class="nav-item" data-view="trust"><span>◇</span> Trust & analytics</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="admin-chip"><div class="avatar" id="userAvatar">A</div><div><strong id="userEmail">Administrator</strong><small>Platform administrator</small></div></div>
@@ -122,7 +122,21 @@
         <div id="photoGallery" class="photo-grid"><div class="empty-state">Choose an institution to view its photos.</div></div>
       </section>
 
-      <section id="view-reviews" class="view hidden">
+
+      <section id="view-trust" class="view hidden">
+        <div class="section-heading"><div><p class="eyebrow">COMMUNITY TRUST</p><h2>Trust & business intelligence</h2><p class="muted">Review verification requests, moderate community submissions and view anonymous engagement totals.</p></div></div>
+        <div class="stat-grid"><article class="stat-card"><span class="stat-icon mint">◎</span><p>Recorded place events</p><strong id="analyticsTotal">0</strong><small>Anonymous views and contacts</small></article><article class="stat-card"><span class="stat-icon lime">✓</span><p>Verified institutions</p><strong id="verifiedTotal">0</strong><small>Reviewed by administrators</small></article><article class="stat-card"><span class="stat-icon coral">♡</span><p>Pending recommendations</p><strong id="recommendPending">0</strong><small>Awaiting moderation</small></article><article class="stat-card"><span class="stat-icon blue">⇄</span><p>Pending prices</p><strong id="pricePending">0</strong><small>Awaiting confirmation</small></article></div>
+        <div class="content-grid">
+          <div class="panel"><p class="eyebrow">VERIFICATION NETWORK</p><h3>Institution verification</h3><div id="verificationList" class="list-loading">Loading verification records…</div></div>
+          <div class="panel"><p class="eyebrow">BUSINESS INTELLIGENCE</p><h3>Most viewed places</h3><div id="analyticsList" class="list-loading">Loading anonymous activity…</div></div>
+        </div>
+        <div class="content-grid">
+          <div class="panel"><p class="eyebrow">COMMUNITY RECOMMENDATIONS</p><h3>Moderation queue</h3><div id="recommendationQueue" class="list-loading">Loading recommendations…</div></div>
+          <div class="panel"><p class="eyebrow">PRICE COMPARISON</p><h3>Price submissions</h3><div id="priceQueue" class="list-loading">Loading prices…</div></div>
+        </div>
+        <div class="panel"><p class="eyebrow">COMPLAINT & RESOLUTION CENTRE</p><h3>Private reports</h3><div id="complaintQueue" class="list-loading">Loading reports…</div></div>
+      </section>
+\n      <section id="view-reviews" class="view hidden">
         <div class="section-heading"><div><p class="eyebrow">COMMUNITY TRUST</p><h2>Review moderation</h2><p class="muted">Approve appropriate reviews or reject submissions that violate your review rules.</p></div><select id="reviewFilter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All reviews</option></select></div>
         <div id="reviewsList" class="review-list">Loading reviews…</div>
       </section>
@@ -140,7 +154,7 @@
       <div class="form-two"><label>City<input id="placeCity" placeholder="Kigali"></label><label>District<input id="placeDistrict" placeholder="Nyarugenge"></label></div>
       <label>Address<input id="placeAddress" placeholder="Street or neighbourhood"></label>
       <div class="form-two"><label>Phone<input id="placePhone" type="tel"></label><label>Email<input id="placeEmail" type="email"></label></div>
-      <label>Website<input id="placeWebsite" type="url" placeholder="https://example.com"></label>
+      <label>Website<input id="placeWebsite" type="url" placeholder="https://example.com"></label><label>Opening hours<input id="placeHours" maxlength="180" placeholder="e.g. Mon–Sun, 7:00–20:00"></label><label>Services<textarea id="placeServices" rows="2" maxlength="500" placeholder="List key services and facilities"></textarea></label>
       <label>Status<select id="placeStatus"><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></label>
       <div class="modal-actions"><button type="button" id="cancelPlace" class="btn btn-quiet">Cancel</button><button type="submit" class="btn btn-primary">Save institution</button></div>
       <p id="placeFormMessage" class="notice"></p>

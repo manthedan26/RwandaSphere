@@ -169,3 +169,5 @@ img{height:auto}
 .review-photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .review-photos img{width:100px;height:82px;object-fit:cover;border-radius:10px;border:1px solid #e4e9df}
 @media(max-width:680px){.hero{background-position:60% center}.review-photos img{width:84px;height:72px}}
+
+.footer-credit strong{color:#e4f58b}.footer-credit a{color:#fff;text-decoration:underline;text-underline-offset:3px}

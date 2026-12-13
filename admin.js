@@ -219,7 +219,7 @@
   }
   async function moderateFeature(table,id,status){
     if(!["place_recommendations","place_prices"].includes(table))return;
-    const {error}=await db().from(table).update({status}).eq("id",id);
+    const payload=table==="place_prices"&&status==="approved"?{status,last_confirmed_at:new Date().toISOString()}:{status};\n    const {error}=await db().from(table).update(payload).eq("id",id);
     if(error){notify(fail(error));return;}await loadCore();notify("Submission "+status+".");
   }
   async function respondToComplaint(id){

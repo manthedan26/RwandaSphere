@@ -232,7 +232,8 @@
     const {error}=await db().from("place_complaints").update({status,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){notify(fail(error));return;}await loadCore();notify("Report status updated.");
   }
-\n  async function updateReview(id,status){
+
+  async function updateReview(id,status){
     const {error}=await db().from("reviews").update({status,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){notify(fail(error));return;}await loadCore();notify(`Review ${status}.`);
   }
@@ -308,7 +309,11 @@
       const photos=e.target.closest("[data-place-photos]");if(photos){switchView("photos");$("photoPlace").value=photos.dataset.placePhotos;loadPhotoGallery();return;}
       const revoke=e.target.closest("[data-revoke]");if(revoke){revokeManager(revoke.dataset.revoke);return;}
       const review=e.target.closest("[data-review-status]");if(review){updateReview(review.dataset.reviewStatus,review.dataset.status);return;}
-      const del=e.target.closest("[data-delete-photo]");if(del){deletePhoto(del.dataset.deletePhoto,del.dataset.storagePath);return;}\n      const verify=e.target.closest("[data-verify-place]");if(verify){setVerification(verify.dataset.verifyPlace,verify.dataset.verifyStatus);return;}\n      const feature=e.target.closest("[data-feature-table]");if(feature){moderateFeature(feature.dataset.featureTable,feature.dataset.featureId,feature.dataset.featureStatus);return;}\n      const respond=e.target.closest("[data-complaint-respond]");if(respond){respondToComplaint(respond.dataset.complaintRespond);return;}\n      const complaintStatus=e.target.closest("[data-complaint-status]");if(complaintStatus){setComplaintStatus(complaintStatus.dataset.complaintStatus,complaintStatus.dataset.status);return;}
+      const del=e.target.closest("[data-delete-photo]");if(del){deletePhoto(del.dataset.deletePhoto,del.dataset.storagePath);return;}
+      const verify=e.target.closest("[data-verify-place]");if(verify){setVerification(verify.dataset.verifyPlace,verify.dataset.verifyStatus);return;}
+      const feature=e.target.closest("[data-feature-table]");if(feature){moderateFeature(feature.dataset.featureTable,feature.dataset.featureId,feature.dataset.featureStatus);return;}
+      const respond=e.target.closest("[data-complaint-respond]");if(respond){respondToComplaint(respond.dataset.complaintRespond);return;}
+      const complaintStatus=e.target.closest("[data-complaint-status]");if(complaintStatus){setComplaintStatus(complaintStatus.dataset.complaintStatus,complaintStatus.dataset.status);return;}
     });
     const {data:{session}}=await db().auth.getSession();
     if(session?.user){state.user=session.user;await startDashboard();}

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { db:null, places:[], categories:[], reviews:[], category:"all", query:"", user:null, selected:null, authMode:"signin" };
+  const state = { db:null, places:[], categories:[], reviews:[], photosByPlace:{}, category:"all", query:"", user:null, selected:null, authMode:"signin" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const categoryIcon = (name="") => { const n=name.toLowerCase(); if(n.includes("hotel"))return "⌂"; if(n.includes("restaurant")||n.includes("food"))return "✳"; if(n.includes("coffee")||n.includes("cafe"))return "☕"; if(n.includes("attraction")||n.includes("tour"))return "✦"; return "R"; };
@@ -9,17 +9,27 @@
   const categoryName = (id) => state.categories.find(c=>c.id===id)?.name || "Rwanda discovery";
   const average = (id) => { const list=state.reviews.filter(r=>r.place_id===id); return list.length ? (list.reduce((s,r)=>s+Number(r.rating||0),0)/list.length) : 0; };
   const reviewCount = (id) => state.reviews.filter(r=>r.place_id===id).length;
+  function photosFor(place){
+    const rows=state.photosByPlace[place.id]||[];
+    const photos=rows.map(row=>({path:row.storage_path,caption:row.caption||"",isCover:!!row.is_cover}));
+    if(place.cover_photo_path&&!photos.some(x=>x.path===place.cover_photo_path)){
+      photos.unshift({path:place.cover_photo_path,caption:"Cover photo",isCover:true});
+    }
+    photos.sort((a,b)=>Number(b.isCover)-Number(a.isCover));
+    return photos;
+  }
   function card(p){
-    const cat=categoryName(p.category_id), photo=photoUrl(p.cover_photo_path), avg=average(p.id), count=reviewCount(p.id);
+    const cat=categoryName(p.category_id), photos=photosFor(p), first=photos[0], photo=first?photoUrl(first.path):"", avg=average(p.id), count=reviewCount(p.id);
     return `<article class="place-card">
-      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\')">':''}
+      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.classList.remove(\\'hidden\\')">':''}
         <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span></div>
         <span class="image-tag">${esc(cat)}</span>
+        ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos</span>':""}
       </div>
       <div class="card-body"><div class="card-top"><div><div class="card-category">${esc(cat)}</div><h3>${esc(p.name)}</h3></div></div>
       <div class="location">⌖ ${esc([p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</div>
       <div class="rating"><span class="stars">${avg? "★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg)):"☆☆☆☆☆"}</span><b>${avg?avg.toFixed(1):"New"}</b><small>(${count} ${count===1?"review":"reviews"})</small></div>
-      <div class="card-foot"><span>${p.cover_photo_path?"Community photo":"Photo coming soon"}</span><button class="text-link" data-open-place="${esc(p.id)}">Explore place →</button></div></div></article>`;
+      <div class="card-foot"><span>${photos.length?photos.length+" "+(photos.length===1?"photo":"photos"):"Photo coming soon"}</span><button class="text-link" data-open-place="${esc(p.id)}">Explore place →</button></div></div></article>`;
   }
   function renderCategories(){
     const all=[{id:"all",name:"All places"}].concat(state.categories);
@@ -52,16 +62,22 @@
     if(places.error)throw places.error;
     if(reviews.error)console.warn("Reviews:",reviews.error.message);
     state.categories=cats.data||[];state.places=places.data||[];state.reviews=reviews.data||[];
+    state.photosByPlace={};
+    if(state.places.length){
+      const {data:photoRows,error:photoError}=await state.db.from("place_photos").select("place_id,storage_path,caption,is_cover,display_order").in("place_id",state.places.map(p=>p.id)).order("display_order",{ascending:true});
+      if(photoError)console.warn("Place photos:",photoError.message);
+      else (photoRows||[]).forEach(row=>{(state.photosByPlace[row.place_id]||(state.photosByPlace[row.place_id]=[])).push(row);});
+    }
     renderCategories();renderPlaces();
   }
   function openPlace(id){
     const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;
-    const photo=photoUrl(p.cover_photo_path),avg=average(p.id),count=reviewCount(p.id),cat=categoryName(p.category_id);
+    const photos=photosFor(p),avg=average(p.id),count=reviewCount(p.id),cat=categoryName(p.category_id);
     const list=state.reviews.filter(r=>r.place_id===p.id).slice(0,8);
     const website=p.website&&/^https?:\/\//i.test(p.website)?p.website:"";
     $("detailTitle").textContent=p.name;
     $("detailBody").innerHTML=`
-      <div class="detail-photo">${photo?'<img src="'+esc(photo)+'" alt="'+esc(p.name)+'">':'<div class="photo-placeholder"><span class="placeholder-letter">'+esc(categoryIcon(cat))+'</span></div>'}</div>
+      ${photos.length?'<div class="detail-gallery">'+photos.map((item,index)=>'<figure><img loading="lazy" src="'+esc(photoUrl(item.path))+'" alt="'+esc(item.caption||p.name+' photo '+(index+1))+'">'+(item.caption?'<figcaption>'+esc(item.caption)+'</figcaption>':'')+'</figure>').join("")+'</div>':'<div class="detail-photo"><div class="photo-placeholder"><span class="placeholder-letter">'+esc(categoryIcon(cat))+'</span></div></div>'}
       <div class="eyebrow">${esc(cat)}</div><div class="detail-meta"><span>⌖ ${esc([p.address,p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</span><span>★ ${avg?avg.toFixed(1)+" / 5":"Not rated yet"} · ${count} reviews</span></div>
       <p class="detail-description">${esc(p.description||"More information about this place will be added soon.")}</p>
       <div class="detail-actions">${website?'<a class="btn btn-dark" href="'+esc(website)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a>':""}${p.phone?'<a class="btn btn-outline" href="tel:'+esc(p.phone)+'">Call institution</a>':""}</div>

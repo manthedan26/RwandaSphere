@@ -26,7 +26,7 @@
       <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.classList.remove(\\'hidden\\')">':''}
         <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span><small>Photo coming soon</small></div>
         <span class="image-tag">${esc(cat)}</span>
-        ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos':""}
+        ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos</span>':""}
       </div>
       <div class="card-body"><div class="card-top"><div><div class="card-category">${esc(cat)}</div><h3>${esc(p.name)}</h3></div></div>
       <div class="location">⌖ ${esc([p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</div>

@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { db:null, places:[], categories:[], reviews:[], photosByPlace:{}, category:"all", query:"", user:null, selected:null, authMode:"signin" };
+  const state = { db:null, places:[], categories:[], reviews:[], photosByPlace:{}, category:"all", expandedCategories:{}, query:"", user:null, selected:null, authMode:"signin" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const categoryIcon = (name="") => { const n=name.toLowerCase(); if(n.includes("hotel"))return "⌂"; if(n.includes("restaurant")||n.includes("food"))return "✳"; if(n.includes("coffee")||n.includes("cafe"))return "☕"; if(n.includes("attraction")||n.includes("tour"))return "✦"; return "R"; };
@@ -37,16 +37,21 @@
   }
   function renderPlaces(){
     const q=state.query.toLowerCase();
-    const rows=state.places.filter(p=>{
+    const matches=state.places.filter(p=>{
       const c=categoryName(p.category_id);
       const matchCat=state.category==="all"||p.category_id===state.category;
       const searchable=[p.name,p.city,p.district,p.address,c,p.description].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const terms=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(Boolean);
-      const matchText=!terms.length||terms.every(term=>searchable.includes(term));
-      return matchCat&&matchText;
+      return matchCat&&(!terms.length||terms.every(term=>searchable.includes(term)));
     });
-    $("resultsCount").textContent=`Showing ${rows.length} of ${state.places.length} places`;
-    $("placeGrid").innerHTML=rows.length?rows.map(card).join(""):`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;
+    $("resultsCount").textContent=q?`Showing ${matches.length} matching places`:state.category==="all"?`Explore ${state.places.length} places across ${state.categories.length} categories`:`${matches.length} places in ${categoryName(state.category)}`;
+    if(!matches.length){$("placeGrid").innerHTML=`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;return;}
+    const groups=state.category==="all"?state.categories.map(c=>({id:c.id,name:c.name,rows:matches.filter(p=>p.category_id===c.id)})).filter(g=>g.rows.length):[{id:state.category,name:categoryName(state.category),rows:matches}];
+    $("placeGrid").innerHTML=groups.map(group=>{
+      const expanded=!!state.expandedCategories?.[group.id]||!!q;
+      const shown=expanded?group.rows:group.rows.slice(0,4),remaining=group.rows.length-shown.length;
+      return `<section class="category-section"><div class="category-section-head"><div><span class="eyebrow">Explore Rwanda</span><h3>${esc(group.name)}</h3><p>${group.rows.length} ${group.rows.length===1?"place":"places"} to discover</p></div>${remaining>0?`<button class="see-all-btn" data-show-category="${esc(group.id)}">See all ${group.rows.length} →</button>`:""}</div><div class="place-grid category-place-grid">${shown.map(card).join("")}</div></section>`;
+    }).join("");
   }
   function renderUser(){
     $("authButton").textContent=state.user?"My account":"Sign in";
@@ -150,7 +155,7 @@
     $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();renderPlaces();});
     $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
     $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
-    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});
+    $("placeGrid").addEventListener("click",e=>{const p=e.target.closest("[data-open-place]");if(p){openPlace(p.dataset.openPlace);return;}const more=e.target.closest("[data-show-category]");if(more){state.expandedCategories[more.dataset.showCategory]=true;renderPlaces();return;}if(e.target.id==="clearFilters"){state.category="all";state.query="";state.expandedCategories={};$("searchInput").value="";renderCategories();renderPlaces();}});
     $("authButton").addEventListener("click",()=>openAuth());
     $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
     $("authForgot").addEventListener("click",()=>openAuth("reset-request"));

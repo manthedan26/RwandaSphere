@@ -43,7 +43,8 @@
       const searchable=[p.name,p.city,p.district,p.address,c,p.description].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const terms=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(Boolean);
       const matchText=!terms.length||terms.every(term=>searchable.includes(term));
-      return matchCat&&matchText;
+      const matchDistrict=!state.district||p.district===state.district;
+      return matchCat&&matchText&&matchDistrict;
     });
     $("resultsCount").textContent=`Showing ${rows.length} of ${state.places.length} places`;
     $("placeGrid").innerHTML=rows.length?rows.map(card).join(""):`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;

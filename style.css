@@ -6,3 +6,36 @@
 
 /* RwandaSphere brand mark */
 .brand-logo{width:39px;height:39px;display:block;flex:0 0 auto;border-radius:13px;object-fit:contain}
+
+/* Responsive brand and navigation refinements */
+.brand{min-width:0;gap:10px;font-size:clamp(16px,2vw,20px);letter-spacing:-.5px}
+.brand-logo{width:42px;height:42px;flex:0 0 42px;object-fit:contain}
+.site-header .nav{min-width:0}
+.nav-links{white-space:nowrap}
+.nav-actions{flex:0 0 auto}
+@media (min-width:681px) and (max-width:1024px){
+  .nav{gap:14px}
+  .brand{font-size:17px}
+  .brand-logo{width:38px;height:38px;flex-basis:38px}
+  .nav-links{gap:13px;font-size:12px}
+  .nav-actions{gap:7px}
+  .nav-actions .btn{padding:10px 12px}
+  .hero-grid{gap:20px}
+}
+@media (max-width:680px){
+  .nav{gap:9px}
+  .brand{font-size:16px;gap:7px;letter-spacing:-.4px}
+  .brand-logo{width:35px;height:35px;flex-basis:35px}
+  .brand small{font-size:7px;letter-spacing:1.35px}
+  .nav-actions{gap:6px}
+  .nav-actions .btn{font-size:10px;padding:9px 10px}
+  .user-label{display:none}
+  .menu-toggle{flex:0 0 auto}
+}
+@media (max-width:380px){
+  .brand{font-size:14px}
+  .brand-logo{width:31px;height:31px;flex-basis:31px}
+  .brand small{font-size:6px;letter-spacing:1px}
+  .nav-actions .btn{padding:8px;font-size:9px}
+}
+img{max-width:100%}

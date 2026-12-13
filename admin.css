@@ -56,3 +56,72 @@
 .photo-card-body{display:grid;gap:5px}
 .photo-card-body .mini-btn{justify-self:start}
 @media(max-width:520px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo-card img{height:125px}.photo-card-body{padding:9px}}
+
+
+/* Phone-first compact admin refresh */
+html,body{max-width:100%;overflow-x:hidden}
+button,.btn,.nav-item,.mini-btn{touch-action:manipulation}
+@media(max-width:760px){
+  .main{padding:12px 12px 30px}
+  .topbar{margin-bottom:14px;gap:8px}
+  .topbar h1{font-size:19px;letter-spacing:-.5px}
+  .topbar .eyebrow{font-size:8px;letter-spacing:1.2px}
+  .menu-toggle{padding:9px 11px;min-width:38px;min-height:38px}
+  .top-actions .public-link{font-size:10px}
+  .welcome-banner{min-height:0;padding:18px;border-radius:16px}
+  .welcome-banner h2{font-size:22px;margin:5px 0 8px}
+  .welcome-banner p:not(.eyebrow){font-size:11px;line-height:1.5;margin:0}
+  .stat-grid{gap:8px;margin:12px 0 20px}
+  .stat-card{padding:11px;border-radius:13px}
+  .stat-icon{width:29px;height:29px;font-size:14px}
+  .stat-card p{font-size:10px;margin:8px 0 3px}
+  .stat-card strong{font-size:22px}
+  .stat-card small{font-size:9px}
+  .section-heading{margin:18px 0 10px}
+  .section-heading h2{font-size:17px}
+  .section-heading p.muted{font-size:10px}
+  .quick-grid{gap:8px}
+  .quick-card{padding:12px;min-height:120px;border-radius:13px;gap:6px}
+  .quick-icon{width:29px;height:29px;font-size:15px}
+  .quick-card strong{font-size:11px}
+  .quick-card small{font-size:9px;line-height:1.4}
+  .table-card,.panel{padding:11px;border-radius:13px}
+  .toolbar{gap:7px;margin-bottom:10px}
+  .toolbar input,.toolbar select{padding:10px;font-size:16px}
+  .data-table{font-size:11px}
+  .data-table th{font-size:8px;padding:9px 8px}
+  .data-table td{padding:10px 8px}
+  .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .photo-card{border-radius:11px}
+  .photo-card img{height:112px}
+  .photo-card-body{padding:8px}
+  .photo-card-body strong{font-size:10px;overflow-wrap:anywhere}
+  .photo-card-body small{font-size:9px}
+  .mini-btn{padding:7px 8px;font-size:9px;min-height:32px}
+  .review-card{padding:12px;border-radius:12px}
+  .review-card h3{font-size:13px}
+  .review-card p{font-size:11px}
+  .modal{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:94dvh;border-radius:16px}
+  .modal form{padding:15px 12px}
+  .modal-head h2{font-size:18px}
+  .modal input,.modal select,.modal textarea,.stack input{font-size:16px}
+  .modal-actions .btn{min-height:40px}
+  .global-message{left:12px;right:12px;bottom:12px;text-align:center}
+}
+@media(max-width:390px){
+  .main{padding-left:10px;padding-right:10px}
+  .stat-card{padding:9px}
+  .stat-card strong{font-size:20px}
+  .quick-card{padding:10px;min-height:115px}
+  .welcome-banner{padding:15px}
+  .welcome-banner h2{font-size:20px}
+  .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .photo-card img{height:96px}
+  .top-actions .public-link{max-width:85px}
+}
+@media(max-width:340px){
+  .topbar h1{font-size:17px}
+  .top-actions .public-link{display:none}
+  .quick-grid{grid-template-columns:1fr}
+  .photo-grid{grid-template-columns:1fr}
+}

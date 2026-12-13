@@ -63,7 +63,9 @@
     if(cats.error)console.warn("Categories:",cats.error.message);
     if(places.error)throw places.error;
     if(reviews.error)console.warn("Reviews:",reviews.error.message);
-    state.categories=cats.data||[];state.places=places.data||[];state.reviews=reviews.data||[];\n    const trustResult=await state.db.from("place_trust_scores").select("place_id,trust_score,is_verified,review_count,average_rating");\n    state.trustScores={};(trustResult.data||[]).forEach(row=>state.trustScores[row.place_id]=row);
+    state.categories=cats.data||[];state.places=places.data||[];state.reviews=reviews.data||[];
+    const trustResult=await state.db.from("place_trust_scores").select("place_id,trust_score,is_verified,review_count,average_rating");
+    state.trustScores={};(trustResult.data||[]).forEach(row=>state.trustScores[row.place_id]=row);
     state.photosByPlace={};
     if(state.places.length){
       const {data:photoRows,error:photoError}=await state.db.from("place_photos").select("place_id,storage_path,caption,is_cover,display_order").in("place_id",state.places.map(p=>p.id)).order("display_order",{ascending:true});
@@ -192,12 +194,14 @@
     $("complaintForm")?.addEventListener("submit",async e=>{e.preventDefault();if(!await requireSignIn("complaintMessage"))return;const {error}=await state.db.from("place_complaints").insert({place_id:$("complaintPlace").value,user_id:state.user.id,subject:$("complaintSubject").value.trim(),description:$("complaintDescription").value.trim(),status:"received"});$("complaintMessage").textContent=error?error.message:"Private report received. You can track its status below.";if(!error){e.target.reset();loadComplaints();}});
     $("detailBody")?.addEventListener("click",e=>{const b=e.target.closest("#addSelectedVisit");if(b&&state.selected)addPassportVisit(state.selected.id);const a=e.target.closest('a[href^="tel:"]');if(a&&state.selected)recordPlaceEvent(state.selected.id,"phone_click");const w=e.target.closest('a[target="_blank"]');if(w&&state.selected)recordPlaceEvent(state.selected.id,"website_click");});
   }
-\n  function init(){
+
+  function init(){
     const url=window.RWANDASPHERE_SUPABASE_URL,key=window.RWANDASPHERE_SUPABASE_ANON_KEY;
     if(!url||!key||url.includes("YOUR_")||key.includes("YOUR_")){$("placeGrid").innerHTML='<div class="no-results"><h3>Directory connection not configured</h3><p>Ask the platform administrator to complete the public Supabase configuration.</p></div>';return;}
     if(!window.supabase?.createClient){$("placeGrid").innerHTML='<div class="no-results"><h3>Connection library unavailable</h3><p>Please refresh when your internet connection is available.</p></div>';return;}
     state.db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    setupInnovations();\n    $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();state.district="";renderPlaces();});
+    setupInnovations();
+    $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();state.district="";renderPlaces();});
     $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
     $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
     $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});

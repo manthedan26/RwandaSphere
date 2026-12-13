@@ -129,7 +129,10 @@
         const {error:clearErr}=await db().from("place_photos").update({is_cover:false}).eq("place_id",placeId);
         if(clearErr)throw clearErr;
       }
-      const {error:rowErr}=await db().from("place_photos").insert({place_id:placeId,storage_path:path,caption:caption||null,is_cover:asCover,display_order:Date.now(),uploaded_by:state.user.id});
+      const {data:existingPhotos,error:orderErr}=await db().from("place_photos").select("display_order").eq("place_id",placeId);
+      if(orderErr)throw orderErr;
+      const nextOrder=(existingPhotos||[]).reduce((max,row)=>Math.max(max,Number(row.display_order)||0),0)+1;
+      const {error:rowErr}=await db().from("place_photos").insert({place_id:placeId,storage_path:path,caption:caption||null,is_cover:asCover,display_order:nextOrder,uploaded_by:state.user.id});
       if(rowErr)throw rowErr;
       if(asCover){
         const {error:coverErr}=await db().from("places").update({cover_photo_path:path,updated_at:new Date().toISOString()}).eq("id",placeId);

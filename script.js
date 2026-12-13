@@ -20,16 +20,19 @@
   }
   function card(p){
     const cat=categoryName(p.category_id), photos=photosFor(p), first=photos[0], photo=first?photoUrl(first.path):"", avg=average(p.id), count=reviewCount(p.id);
+    const description=String(p.description||"").trim();
+    const summary=description.length>145?description.slice(0,142).replace(/\\s+\\S*$/,"")+"…":description;
     return `<article class="place-card">
-      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\')">':''}
-        <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span></div>
+      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.classList.remove(\\'hidden\\')">':''}
+        <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span><small>Photo coming soon</small></div>
         <span class="image-tag">${esc(cat)}</span>
-        ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos</span>':""}
+        ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos':""}
       </div>
       <div class="card-body"><div class="card-top"><div><div class="card-category">${esc(cat)}</div><h3>${esc(p.name)}</h3></div></div>
       <div class="location">⌖ ${esc([p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</div>
-      <div class="rating"><span class="stars">${avg? "★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg)):"☆☆☆☆☆"}</span><b>${avg?avg.toFixed(1):"New"}</b><small>(${count} ${count===1?"review":"reviews"})</small></div>
-      <div class="card-foot"><span>${photos.length?photos.length+" "+(photos.length===1?"photo":"photos"):"Photo coming soon"}</span><button class="text-link" data-open-place="${esc(p.id)}">Explore place →</button></div></div></article>`;
+      <div class="rating"><span class="stars">${avg? "★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg)):"☆☆☆☆☆"}</span><b>${avg?avg.toFixed(1):"Not yet rated"}</b><small>(${count} ${count===1?"visitor review":"visitor reviews"})</small></div>
+      <p class="place-summary">${esc(summary||"Discover this place in Rwanda. Explore its location, contact information and visitor details on RwandaSphere.")}</p>
+      <div class="card-foot"><span>${photos.length?photos.length+" "+(photos.length===1?"photo":"photos"):"Place information"}</span><button class="text-link" data-open-place="${esc(p.id)}">View details & photos →</button></div></div></article>`;
   }
   function renderCategories(){
     const all=[{id:"all",name:"All places"}].concat(state.categories);
@@ -46,7 +49,8 @@
     });
     $("resultsCount").textContent=q?`Showing ${matches.length} matching places`:state.category==="all"?`Explore ${state.places.length} places across ${state.categories.length} categories`:`${matches.length} places in ${categoryName(state.category)}`;
     if(!matches.length){$("placeGrid").innerHTML=`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;return;}
-    const groups=state.category==="all"?state.categories.map(c=>({id:c.id,name:c.name,rows:matches.filter(p=>p.category_id===c.id)})).filter(g=>g.rows.length):[{id:state.category,name:categoryName(state.category),rows:matches}];
+    const photoFirst=[...matches].sort((a,b)=>Number(photosFor(b).length>0)-Number(photosFor(a).length>0));
+    const groups=state.category==="all"?state.categories.map(c=>({id:c.id,name:c.name,rows:photoFirst.filter(p=>p.category_id===c.id)})).filter(g=>g.rows.length):[{id:state.category,name:categoryName(state.category),rows:photoFirst}];
     $("placeGrid").innerHTML=groups.map(group=>{
       const expanded=!!state.expandedCategories?.[group.id]||!!q;
       const shown=expanded?group.rows:group.rows.slice(0,4),remaining=group.rows.length-shown.length;

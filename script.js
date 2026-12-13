@@ -21,7 +21,7 @@
   function card(p){
     const cat=categoryName(p.category_id), photos=photosFor(p), first=photos[0], photo=first?photoUrl(first.path):"", avg=average(p.id), count=reviewCount(p.id);
     return `<article class="place-card">
-      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.classList.remove(\\'hidden\\')">':''}
+      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\')">':''}
         <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span></div>
         <span class="image-tag">${esc(cat)}</span>
         ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos</span>':""}

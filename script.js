@@ -23,7 +23,7 @@
     const description=String(p.description||"").trim();
     const summary=description.length>145?description.slice(0,142).replace(/\\s+\\S*$/,"")+"…":description;
     return `<article class="place-card">
-      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.classList.remove(\\'hidden\\')">':''}
+      <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=&#39;none&#39;;this.nextElementSibling.classList.remove(&#39;hidden&#39;)">':''}
         <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span><small>Photo coming soon</small></div>
         <span class="image-tag">${esc(cat)}</span>
         ${photos.length>1?'<span class="photo-count">▧ '+photos.length+' photos</span>':""}

@@ -204,7 +204,7 @@
     $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();state.district="";renderPlaces();});
     $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
     $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
-    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});
+    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";state.district="";$("districtSelect").value="";$("searchInput").value="";renderCategories();renderPlaces();}});
     $("authButton").addEventListener("click",()=>openAuth());
     $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
     $("authForgot").addEventListener("click",()=>openAuth("reset-request"));

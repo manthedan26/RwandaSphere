@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { db:null, places:[], categories:[], reviews:[], photosByPlace:{}, category:"all", query:"", district:"", user:null, selected:null, authMode:"signin" };
+  const state = { db:null, places:[], categories:[], reviews:[], photosByPlace:{}, category:"all", query:"", user:null, selected:null, authMode:"signin" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const slug = (v) => String(v||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const categoryIcon = (name="") => { const n=name.toLowerCase(); if(n.includes("hotel"))return "⌂"; if(n.includes("restaurant")||n.includes("food"))return "✳"; if(n.includes("coffee")||n.includes("cafe"))return "☕"; if(n.includes("attraction")||n.includes("tour"))return "✦"; return "R"; };
@@ -43,8 +43,7 @@
       const searchable=[p.name,p.city,p.district,p.address,c,p.description].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
       const terms=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(Boolean);
       const matchText=!terms.length||terms.every(term=>searchable.includes(term));
-      const matchDistrict=!state.district||p.district===state.district;
-      return matchCat&&matchText&&matchDistrict;
+      return matchCat&&matchText;
     });
     $("resultsCount").textContent=`Showing ${rows.length} of ${state.places.length} places`;
     $("placeGrid").innerHTML=rows.length?rows.map(card).join(""):`<div class="no-results"><h3>No places found</h3><p>Try another search or choose a different category.</p><button class="btn btn-outline" id="clearFilters">Clear filters</button></div>`;
@@ -148,11 +147,10 @@
     if(!url||!key||url.includes("YOUR_")||key.includes("YOUR_")){$("placeGrid").innerHTML='<div class="no-results"><h3>Directory connection not configured</h3><p>Ask the platform administrator to complete the public Supabase configuration.</p></div>';return;}
     if(!window.supabase?.createClient){$("placeGrid").innerHTML='<div class="no-results"><h3>Connection library unavailable</h3><p>Please refresh when your internet connection is available.</p></div>';return;}
     state.db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-    setupInnovations();
-    $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();state.district="";renderPlaces();});
+    $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();renderPlaces();});
     $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
     $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
-    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";state.district="";$("districtSelect").value="";$("searchInput").value="";renderCategories();renderPlaces();}});
+    $("placeGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open-place]");if(b)openPlace(b.dataset.openPlace);if(e.target.id==="clearFilters"){state.category="all";state.query="";$("searchInput").value="";renderCategories();renderPlaces();}});
     $("authButton").addEventListener("click",()=>openAuth());
     $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
     $("authForgot").addEventListener("click",()=>openAuth("reset-request"));

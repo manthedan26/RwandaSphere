@@ -72,10 +72,10 @@
       if(photoError)console.warn("Place photos:",photoError.message);
       else (photoRows||[]).forEach(row=>{(state.photosByPlace[row.place_id]||(state.photosByPlace[row.place_id]=[])).push(row);});
     }
-    renderCategories();renderPlaces();
+    renderCategories();renderPlaces();populateInnovationSelects();loadPassport();
   }
   function openPlace(id){
-    const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;
+    const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;recordPlaceEvent(p.id,"view");
     const photos=photosFor(p),avg=average(p.id),count=reviewCount(p.id),cat=categoryName(p.category_id);
     const list=state.reviews.filter(r=>r.place_id===p.id).slice(0,8);
     const website=p.website&&/^https?:\/\//i.test(p.website)?p.website:"";
@@ -165,9 +165,9 @@
   }
   async function loadComplaints(){
     if(!state.user||!$("complaintList"))return;
-    const {data,error}=await state.db.from("place_complaints").select("id,subject,status,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(10);
+    const {data,error}=await state.db.from("place_complaints").select("id,subject,status,business_response,created_at").eq("user_id",state.user.id).order("created_at",{ascending:false}).limit(10);
     if(error){$("complaintList").textContent="Unable to load your reports.";return;}
-    $("complaintList").innerHTML=data.length?data.map(x=>'<div class="feature-result-row"><strong>'+esc(x.subject)+'</strong><small>Status: '+esc(x.status.replace("_"," "))+'</small></div>').join(""):"";
+    $("complaintList").innerHTML=data.length?data.map(x=>'<div class="feature-result-row"><strong>'+esc(x.subject)+'</strong><small>Status: '+esc(x.status.replace("_"," "))+(x.business_response?' · Response: '+esc(x.business_response):"")+'</small></div>').join(""):"";
   }
   async function loadPriceComparison(){
     if(!$("priceResults"))return;

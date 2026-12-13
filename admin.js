@@ -175,16 +175,18 @@
     const {data,error}=await db().from("place_photos").select("id,storage_path,caption,is_cover,display_order").eq("place_id",placeId).order("display_order",{ascending:true});
     if(error){$("photoGallery").innerHTML=`<div class="empty-state">${esc(fail(error))}</div>`;return;}
     $("photoGallery").innerHTML=data.length?data.map(p=>{
-      const {data:urlData}=db().storage.from("place-photos").getPublicUrl(p.storage_path);
-      return `<article class="photo-card"><img src="${esc(urlData.publicUrl)}" alt="${esc(p.caption||"Institution photo")}" loading="lazy"><div class="photo-card-body"><strong>${p.is_cover?"★ Cover photo":"Gallery photo"}</strong><small>${esc(p.caption||"No caption")}</small><button class="mini-btn" data-delete-photo="${esc(p.id)}" data-storage-path="${esc(p.storage_path)}">Delete photo</button></div></article>`;
+      const imageUrl=/^https?:\/\//i.test(p.storage_path)?p.storage_path:db().storage.from("place-photos").getPublicUrl(p.storage_path).data.publicUrl;
+      return `<article class="photo-card"><img src="${esc(imageUrl)}" alt="${esc(p.caption||"Institution photo")}" loading="lazy"><div class="photo-card-body"><strong>${p.is_cover?"★ Cover photo":"Gallery photo"}</strong><small>${esc(p.caption||"No caption")}</small><button class="mini-btn" data-delete-photo="${esc(p.id)}" data-storage-path="${esc(p.storage_path)}">Delete photo</button></div></article>`;
     }).join(""):`<div class="empty-state">No photos uploaded for this institution yet.</div>`;
   }
   async function deletePhoto(id,path){
     if(!confirm("Delete this photo?"))return;
     const {error:rowErr}=await db().from("place_photos").delete().eq("id",id);
     if(rowErr){notify(fail(rowErr));return;}
-    const {error:storageErr}=await db().storage.from("place-photos").remove([path]);
-    if(storageErr){notify("Photo record removed, but storage cleanup failed: "+fail(storageErr));return;}
+    if(!/^https?:\/\//i.test(path)){
+      const {error:storageErr}=await db().storage.from("place-photos").remove([path]);
+      if(storageErr){notify("Photo record removed, but storage cleanup failed: "+fail(storageErr));return;}
+    }
     const place=state.places.find(p=>p.id===$("photoPlace").value);
     if(place?.cover_photo_path===path){await db().from("places").update({cover_photo_path:null}).eq("id",place.id);}
     await loadCore();await loadPhotoGallery();notify("Photo deleted.");

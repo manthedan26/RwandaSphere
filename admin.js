@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { client: null, user: null, places: [], categories: [], users: [], assignments: [], reviews: [], trustScores: [], verifications: [], events: [], recommendations: [], prices: [], complaints: [], currentView: "overview" };
+  const state = { client: null, user: null, places: [], categories: [], users: [], assignments: [], reviews: [], currentView: "overview" };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const slugify = (v) => String(v || "").toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const msg = (id, text, bad=false) => { const el=$(id); if(el){el.textContent=text||"";el.style.color=bad?"#bd5547":"#167a65";} };
@@ -21,22 +21,16 @@
     if (data !== true) throw new Error("This account is not listed as a platform administrator.");
   }
   async function loadCore() {
-    const [places,cats,users,assignments,reviews,trust,verifications,events,recommendations,prices,complaints] = await Promise.all([
+    const [places,cats,users,assignments,reviews] = await Promise.all([
       db().from("places").select("id,name,slug,category_id,description,city,district,address,phone,website,email,cover_photo_path,status,opening_hours,services,last_info_confirmed_at,created_at").order("created_at",{ascending:false}),
       db().from("categories").select("id,name,slug").order("name"),
       db().rpc("admin_list_users"),
       db().from("place_managers").select("id,place_id,manager_id,permission,status,created_at").order("created_at",{ascending:false}),
-      db().from("reviews").select("id,place_id,reviewer_id,rating,title,comment,status,created_at").order("created_at",{ascending:false}).limit(150),
-      db().from("place_trust_scores").select("place_id,trust_score,is_verified,review_count,average_rating"),
-      db().from("place_verifications").select("id,place_id,status,verification_note,reviewed_at"),
-      db().from("place_page_events").select("place_id,event_type,created_at").order("created_at",{ascending:false}).limit(1000),
-      db().from("place_recommendations").select("id,place_id,title,body,status,created_at").order("created_at",{ascending:false}).limit(100),
-      db().from("place_prices").select("id,place_id,item_name,amount,currency,status,last_confirmed_at").order("created_at",{ascending:false}).limit(100),
-      db().from("place_complaints").select("id,place_id,user_id,subject,description,status,business_response,created_at").order("created_at",{ascending:false}).limit(100)
+      db().from("reviews").select("id,place_id,reviewer_id,rating,title,comment,photo_urls,status,created_at").order("created_at",{ascending:false}).limit(150),
     ]);
-    for (const r of [places,cats,users,assignments,reviews,trust,verifications,events,recommendations,prices,complaints]) if (r.error) throw r.error;
+    for (const r of [places,cats,users,assignments,reviews]) if (r.error) throw r.error;
     state.places=places.data||[];state.categories=cats.data||[];state.users=users.data||[];state.assignments=assignments.data||[];state.reviews=reviews.data||[];
-    state.trustScores=trust.data||[];state.verifications=verifications.data||[];state.events=events.data||[];state.recommendations=recommendations.data||[];state.prices=prices.data||[];state.complaints=complaints.data||[];
+    
     renderAll();
   }
   function switchView(view) {
@@ -85,9 +79,9 @@
   function renderReviews(){
     const filter=$("reviewFilter").value;
     const rows=state.reviews.filter(r=>!filter||r.status===filter);
-    $("reviewsList").innerHTML=rows.length?rows.map(r=>`<article class="review-card"><div class="review-top"><div><strong>${esc(state.places.find(p=>p.id===r.place_id)?.name||"Institution")}</strong><div class="subline">By ${esc(state.users.find(u=>u.user_id===r.reviewer_id)?.display_name||"RwandaSphere user")} · ${new Date(r.created_at).toLocaleDateString()}</div></div>${statusPill(r.status)}</div><div class="stars">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}<span class="subline">${Number(r.rating)||0}/5</span></div><h3>${esc(r.title||"Visitor review")}</h3><p>${esc(r.comment)}</p>${r.status==="pending"?`<div class="review-actions"><button class="btn btn-primary" data-review-status="${r.id}" data-status="approved">Approve</button><button class="btn btn-quiet" data-review-status="${r.id}" data-status="rejected">Reject</button></div>`:""}</article>`).join(""):`<div class="empty-state">No reviews in this view.</div>`;
+    $("reviewsList").innerHTML=rows.length?rows.map(r=>`<article class="review-card"><div class="review-top"><div><strong>${esc(state.places.find(p=>p.id===r.place_id)?.name||"Institution")}</strong><div class="subline">By ${esc(state.users.find(u=>u.user_id===r.reviewer_id)?.display_name||"RwandaSphere user")} · ${new Date(r.created_at).toLocaleDateString()}</div></div>${statusPill(r.status)}</div><div class="stars">${"★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))}<span class="subline">${Number(r.rating)||0}/5</span></div><h3>${esc(r.title||"Visitor review")}</h3><p>${esc(r.comment)}</p>${(r.photo_urls||[]).length?`<div class="review-photos">${r.photo_urls.map(url=>`<img src="${esc(url)}" alt="Visitor review photo" loading="lazy">`).join("")}</div>`:""}${r.status==="pending"?`<div class="review-actions"><button class="btn btn-primary" data-review-status="${r.id}" data-status="approved">Approve</button><button class="btn btn-quiet" data-review-status="${r.id}" data-status="rejected">Reject</button></div>`:""}</article>`).join(""):`<div class="empty-state">No reviews in this view.</div>`;
   }
-  function renderAll(){renderStats();renderRecent();renderPlaces();renderManagers();renderReviews();renderTrustAnalytics();fillSelect("placeCategory",state.categories,c=>c.name);}
+  function renderAll(){renderStats();renderRecent();renderPlaces();renderManagers();renderReviews();fillSelect("placeCategory",state.categories,c=>c.name);}
   function openPlace(p=null){
     $("placeForm").reset(); $("editPlaceId").value=p?.id||"";
     $("placeDialogTitle").textContent=p?"Edit institution":"Add institution";
@@ -199,41 +193,6 @@
     await loadCore();await loadPhotoGallery();notify("Photo deleted.");
   }
 
-  function renderTrustAnalytics(){
-    const byPlace={};state.events.forEach(e=>{byPlace[e.place_id]=(byPlace[e.place_id]||0)+1;});
-    $("analyticsTotal").textContent=state.events.length;
-    $("verifiedTotal").textContent=state.verifications.filter(v=>v.status==="verified").length;
-    $("recommendPending").textContent=state.recommendations.filter(v=>v.status==="pending").length;
-    $("pricePending").textContent=state.prices.filter(v=>v.status==="pending").length;
-    $("verificationList").innerHTML=state.places.map(p=>{const v=state.verifications.find(x=>x.place_id===p.id);const t=state.trustScores.find(x=>x.place_id===p.id);return '<div class="assignment-row"><div><strong>'+esc(p.name)+'</strong><small>Trust score: '+(t?.trust_score??"—")+'/100 · '+esc(v?.status||"not submitted")+'</small></div><div class="table-actions"><button class="mini-btn" data-verify-place="'+esc(p.id)+'" data-verify-status="verified">Verify</button><button class="mini-btn" data-verify-place="'+esc(p.id)+'" data-verify-status="rejected">Reject</button></div></div>';}).join("");
-    const top=Object.entries(byPlace).sort((a,b)=>b[1]-a[1]).slice(0,8);
-    $("analyticsList").innerHTML=top.length?top.map(([id,n])=>'<div class="assignment-row"><div><strong>'+esc(state.places.find(p=>p.id===id)?.name||"Institution")+'</strong><small>'+n+' anonymous events</small></div></div>').join(""):"No place activity recorded yet.";
-    const placeName=id=>state.places.find(p=>p.id===id)?.name||"Institution";
-    $("recommendationQueue").innerHTML=state.recommendations.filter(x=>x.status==="pending").map(x=>'<article class="review-card"><strong>'+esc(placeName(x.place_id))+' · '+esc(x.title)+'</strong><p>'+esc(x.body)+'</p><div class="review-actions"><button class="mini-btn" data-feature-table="place_recommendations" data-feature-id="'+x.id+'" data-feature-status="approved">Approve</button><button class="mini-btn" data-feature-table="place_recommendations" data-feature-id="'+x.id+'" data-feature-status="rejected">Reject</button></div></article>').join("")||'<div class="empty-state">No pending recommendations.</div>';
-    $("priceQueue").innerHTML=state.prices.filter(x=>x.status==="pending").map(x=>'<article class="review-card"><strong>'+esc(placeName(x.place_id))+' · '+esc(x.item_name)+'</strong><p>'+Number(x.amount).toLocaleString()+' '+esc(x.currency)+'</p><small>Submitted price — verify before publishing.</small><div class="review-actions"><button class="mini-btn" data-feature-table="place_prices" data-feature-id="'+x.id+'" data-feature-status="approved">Approve</button><button class="mini-btn" data-feature-table="place_prices" data-feature-id="'+x.id+'" data-feature-status="rejected">Reject</button></div></article>').join("")||'<div class="empty-state">No pending prices.</div>';
-    $("complaintQueue").innerHTML=state.complaints.map(x=>'<article class="review-card"><strong>'+esc(placeName(x.place_id))+' · '+esc(x.subject)+'</strong><p>'+esc(x.description)+'</p><small>Status: '+esc(x.status)+'</small>'+(x.business_response?'<p>Response: '+esc(x.business_response)+'</p>':'')+'<div class="review-actions"><button class="mini-btn" data-complaint-respond="'+x.id+'">Add response</button><button class="mini-btn" data-complaint-status="'+x.id+'" data-status="resolved">Mark resolved</button></div></article>').join("")||'<div class="empty-state">No private reports have been submitted.</div>';
-  }
-  async function setVerification(placeId,status){
-    const {error}=await db().from("place_verifications").upsert({place_id:placeId,status,reviewed_by:state.user.id,reviewed_at:new Date().toISOString()},{onConflict:"place_id"});
-    if(error){notify(fail(error));return;}await loadCore();notify("Verification status updated.");
-  }
-  async function moderateFeature(table,id,status){
-    if(!["place_recommendations","place_prices"].includes(table))return;
-    const payload=table==="place_prices"&&status==="approved"?{status,last_confirmed_at:new Date().toISOString()}:{status};
-    const {error}=await db().from(table).update(payload).eq("id",id);
-    if(error){notify(fail(error));return;}await loadCore();notify("Submission "+status+".");
-  }
-  async function respondToComplaint(id){
-    const response=prompt("Write a private response for this report:");
-    if(!response?.trim())return;
-    const {error}=await db().from("place_complaints").update({business_response:response.trim(),status:"responded",updated_at:new Date().toISOString()}).eq("id",id);
-    if(error){notify(fail(error));return;}await loadCore();notify("Response saved.");
-  }
-  async function setComplaintStatus(id,status){
-    const {error}=await db().from("place_complaints").update({status,updated_at:new Date().toISOString()}).eq("id",id);
-    if(error){notify(fail(error));return;}await loadCore();notify("Report status updated.");
-  }
-
   async function updateReview(id,status){
     const {error}=await db().from("reviews").update({status,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){notify(fail(error));return;}await loadCore();notify(`Review ${status}.`);
@@ -311,10 +270,6 @@
       const revoke=e.target.closest("[data-revoke]");if(revoke){revokeManager(revoke.dataset.revoke);return;}
       const review=e.target.closest("[data-review-status]");if(review){updateReview(review.dataset.reviewStatus,review.dataset.status);return;}
       const del=e.target.closest("[data-delete-photo]");if(del){deletePhoto(del.dataset.deletePhoto,del.dataset.storagePath);return;}
-      const verify=e.target.closest("[data-verify-place]");if(verify){setVerification(verify.dataset.verifyPlace,verify.dataset.verifyStatus);return;}
-      const feature=e.target.closest("[data-feature-table]");if(feature){moderateFeature(feature.dataset.featureTable,feature.dataset.featureId,feature.dataset.featureStatus);return;}
-      const respond=e.target.closest("[data-complaint-respond]");if(respond){respondToComplaint(respond.dataset.complaintRespond);return;}
-      const complaintStatus=e.target.closest("[data-complaint-status]");if(complaintStatus){setComplaintStatus(complaintStatus.dataset.complaintStatus,complaintStatus.dataset.status);return;}
     });
     const {data:{session}}=await db().auth.getSession();
     if(session?.user){state.user=session.user;await startDashboard();}

@@ -49,3 +49,97 @@ img{max-width:100%}
 .detail-gallery figcaption{padding:7px 9px;font-size:11px;color:#566761}
 @media(max-width:600px){.detail-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.detail-gallery img{height:118px}}
 @media(max-width:360px){.detail-gallery{grid-template-columns:1fr}.detail-gallery img{height:170px}}
+
+
+/* Phone-first compact refresh */
+html{scroll-padding-top:76px}
+body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button,.btn,.category-chip,.text-link{touch-action:manipulation}
+img{height:auto}
+@media(max-width:680px){
+  .wrap{width:calc(100% - 24px)}
+  .top-strip{padding:7px 0;font-size:9px}
+  .nav{height:60px;gap:7px}
+  .site-header .nav-links{top:60px;left:0;right:0;padding:14px 18px 18px;box-shadow:0 12px 22px #172e3610}
+  .brand{font-size:14px;gap:6px}
+  .brand-logo{width:32px;height:32px;flex-basis:32px}
+  .brand small{font-size:6px;letter-spacing:1px}
+  .menu-toggle{padding:9px 10px;border-radius:10px}
+  .nav-actions .btn{padding:8px 10px;font-size:10px;min-height:36px}
+  .hero{padding:30px 0 25px}
+  .hero-grid{gap:0}
+  .hero h1{font-size:clamp(34px,9vw,43px);line-height:1.04;letter-spacing:-1.9px;margin:12px 0}
+  .hero-copy{font-size:13px;line-height:1.65}
+  .search-panel{margin-top:18px;padding:6px;border-radius:14px;gap:4px}
+  .search-icon{font-size:17px;padding:0 5px}
+  .search-panel input{font-size:12px;padding:9px 0}
+  .search-panel .btn{min-height:38px;padding:8px 12px;font-size:11px}
+  .hero-note{font-size:10px}
+  .trust-row{gap:12px;margin-top:18px}
+  .trust-item{font-size:9px}
+  .trust-item b{font-size:12px}
+  .hero-art{min-height:175px;transform:scale(.58);margin:-20px 0 -48px}
+  .section{padding:32px 0}
+  .section-head{gap:8px;margin-bottom:16px}
+  .section-head h2{font-size:24px;letter-spacing:-.7px}
+  .section-head p{font-size:11px;line-height:1.5}
+  .category-row{gap:7px;padding-bottom:10px}
+  .category-chip{padding:8px 12px;font-size:10px;min-height:34px}
+  .results-meta{font-size:10px;margin:3px 0 12px}
+  .place-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .place-card{border-radius:14px}
+  .place-image{height:126px}
+  .image-tag{top:8px;left:8px;padding:5px 7px;font-size:8px}
+  .photo-count{right:7px;bottom:7px;padding:5px 7px;font-size:9px}
+  .card-body{padding:10px}
+  .card-category{font-size:8px;letter-spacing:.7px}
+  .place-card h3{font-size:13px;line-height:1.25;margin:5px 0}
+  .location{font-size:9px;line-height:1.4}
+  .rating{gap:4px;margin-top:8px;font-size:9px}
+  .stars{font-size:9px;letter-spacing:0}
+  .card-foot{margin-top:9px;padding-top:8px}
+  .card-foot span,.text-link{font-size:9px}
+  .feature-band{padding:28px 0}
+  .feature-band h2{font-size:22px}
+  .feature-band p{font-size:11px}
+  .feature-points{gap:13px}
+  .feature-points span{font-size:9px}
+  .feature-points b{font-size:15px}
+  .about-grid{gap:15px}
+  .about-panel{padding:20px;min-height:175px;border-radius:17px}
+  .about-panel h3{font-size:21px}
+  .about-panel p,.about-copy p{font-size:11px;line-height:1.7}
+  .about-copy h2{font-size:25px}
+  .footer{padding:28px 0 18px}
+  .footer p{font-size:10px}
+  .footer-links{font-size:10px}
+  .modal-backdrop{padding:8px;align-items:flex-end}
+  .modal-card{width:100%;max-height:92dvh;border-radius:18px 18px 12px 12px}
+  .modal-head{padding:13px 15px}
+  .modal-head h2{font-size:17px}
+  .modal-content{padding:13px}
+  .detail-photo{height:165px}
+  .detail-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-gallery img{height:105px}
+  .detail-description{font-size:12px}
+  .review-form{padding:12px}
+  .review-form input,.review-form textarea,.review-form select{font-size:16px}
+  .auth-form{padding:15px}
+  .auth-form input{font-size:16px}
+}
+@media(max-width:390px){
+  .place-grid{grid-template-columns:1fr}
+  .place-card{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:stretch}
+  .place-image{height:100%;min-height:142px}
+  .card-body{padding:10px}
+  .card-foot{gap:5px}
+  .hero h1{font-size:35px}
+  .nav-actions .btn{padding:7px 8px;font-size:9px}
+}
+@media(max-width:340px){
+  .brand{font-size:12px}
+  .brand-logo{width:28px;height:28px;flex-basis:28px}
+  .nav-actions .btn{font-size:8px;padding:6px}
+  .hero h1{font-size:32px}
+}

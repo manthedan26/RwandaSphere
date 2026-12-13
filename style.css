@@ -171,3 +171,46 @@ img{height:auto}
 @media(max-width:680px){.hero{background-position:60% center}.review-photos img{width:84px;height:72px}}
 
 .footer-credit strong{color:#e4f58b}.footer-credit a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+
+/* RwandaSphere bright travel-discovery refresh */
+:root{
+  --green:#19a96b;--green2:#118653;--coral:#ffd447;--lime:#eaf7ff;--gold:#ffd447;
+  --blue:#1769d2;--blue-deep:#124b9a;--ink:#17263d;--muted:#66758a;
+  --line:#e5edf6;--paper:#ffffff;
+}
+body{background:#f7faff;color:var(--ink)}
+a{color:var(--blue)}
+header,.site-header,.navbar{background:#fff}
+.btn-green,.hero .btn-green{background:linear-gradient(135deg,#ffd447,#ffbf24);color:#17345c;box-shadow:0 8px 20px #d7a90035;font-weight:800}
+.btn-green:hover,.hero .btn-green:hover{filter:brightness(.97);transform:translateY(-1px)}
+.category-chip{background:#fff;border:1px solid #dce7f4;color:#34506f}
+.category-chip.active,.category-chip:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.hero{background-image:linear-gradient(90deg,rgba(14,75,151,.78) 0%,rgba(23,105,210,.50) 56%,rgba(23,105,210,.12) 100%),url("https://images.pexels.com/photos/31466706/pexels-photo-31466706.jpeg?cs=srgb&dl=pexels-faustin-nkurunziza-2151028521-31466706.jpg&fm=jpg");background-size:cover;background-position:center 54%}
+.hero .search-panel{background:#fff;border:1px solid #ffffffd9;box-shadow:0 18px 45px #0d397044}
+.hero .trust-item b{color:#ffe16b}
+.category-section{margin:34px 0 42px;padding:24px;background:#fff;border:1px solid #e8eef6;border-radius:22px;box-shadow:0 8px 28px #18365b0a}
+.category-section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.category-section-head h2,.category-section-head h3{color:#17345c}
+.category-place-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.place-card{background:#fff;border:1px solid #e5edf6;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #18365b0b;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.place-card:hover{transform:translateY(-4px);border-color:#9bc6f4;box-shadow:0 14px 30px #18365b16}
+.place-card img{width:100%;height:190px;object-fit:cover}
+.category-section [data-show-category]{border:0;background:#eaf3ff;color:#1769d2;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+.category-section [data-show-category]:hover{background:#dcecff}
+.rating,.place-rating{color:#168b5b}
+input,select,textarea{border-color:#d9e4f0}
+input:focus,select:focus,textarea:focus{outline:3px solid #1769d21c;border-color:#1769d2}
+.innovation-section{background:#eef6ff}
+.innovation-section h2,.innovation-section h3{color:#17345c}
+.innovation-featured{background:linear-gradient(135deg,#1769d2,#124b9a);color:#fff}
+footer,.footer{background:#123d75;color:#fff}
+.footer-credit strong{color:#ffe16b}
+@media(max-width:980px){.category-place-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.place-card img{height:175px}}
+@media(max-width:600px){
+ .category-section{padding:16px;margin:22px 0 28px;border-radius:16px}
+ .category-section-head{align-items:flex-start}
+ .category-place-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .place-card img{height:125px}
+ .hero{background-position:60% center}
+}

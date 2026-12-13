@@ -60,7 +60,7 @@
   }
   function renderPlaces(){
     const q=($("placeSearch").value||"").toLowerCase(), status=$("placeStatusFilter").value;
-    const rows=state.places.filter(p=>(!status||p.status===status)&&[p.name,p.city,p.district,p.slug].some(v=>String(v||"").toLowerCase().includes(q)));
+    const rows=state.places.filter(p=>(!status||p.status===status)&&[p.name,p.city,p.district,p.address,p.slug].some(v=>String(v||"").toLowerCase().includes(q)));
     $("placesTable").innerHTML=rows.length?tableMarkup(rows):`<div class="empty-state">No matching institutions found.</div>`;
   }
   function fillSelect(id,items,labelFn){

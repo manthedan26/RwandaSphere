@@ -165,6 +165,34 @@
     const {error}=await db().from("reviews").update({status,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){notify(fail(error));return;}await loadCore();notify(`Review ${status}.`);
   }
+  async function requestPasswordReset(){
+    const email=$("loginEmail").value.trim();
+    if(!email){msg("loginMessage","Enter your administrator email address first.",true);$("loginEmail").focus();return;}
+    msg("loginMessage","Sending password-reset email…");
+    try{
+      const redirectTo=window.location.origin+window.location.pathname;
+      const {error}=await db().auth.resetPasswordForEmail(email,{redirectTo});
+      if(error)throw error;
+      msg("loginMessage","If this email belongs to an account, a reset link has been sent. Check your inbox and spam folder.");
+    }catch(err){msg("loginMessage",fail(err),true);}
+  }
+  async function saveRecoveredPassword(e){
+    e.preventDefault();
+    const password=$("newPassword").value, confirmation=$("confirmNewPassword").value;
+    if(password.length<8){msg("recoveryMessage","Use at least 8 characters.",true);return;}
+    if(password!==confirmation){msg("recoveryMessage","The passwords do not match.",true);return;}
+    msg("recoveryMessage","Updating password…");
+    try{
+      const {error}=await db().auth.updateUser({password});
+      if(error)throw error;
+      await db().auth.signOut();
+      $("recoveryForm").classList.add("hidden");
+      $("loginForm").classList.remove("hidden");
+      $("forgotPasswordBtn").classList.remove("hidden");
+      $("loginPassword").value="";
+      msg("loginMessage","Password updated. Sign in using your new password.");
+    }catch(err){msg("recoveryMessage",fail(err),true);}
+  }
   async function signIn(e){
     e.preventDefault();msg("loginMessage","Signing in…");
     try{
@@ -188,6 +216,8 @@
   async function init(){
     try{ensureClient();}catch(err){msg("loginMessage",fail(err),true);return;}
     $("loginForm").addEventListener("submit",signIn);
+    $("forgotPasswordBtn").addEventListener("click",requestPasswordReset);
+    $("recoveryForm").addEventListener("submit",saveRecoveredPassword);
     $("placeForm").addEventListener("submit",savePlace);
     $("assignForm").addEventListener("submit",assignManager);
     $("photoForm").addEventListener("submit",uploadPhoto);
@@ -211,7 +241,15 @@
     });
     const {data:{session}}=await db().auth.getSession();
     if(session?.user){state.user=session.user;await startDashboard();}
-    db().auth.onAuthStateChange((_event,session)=>{if(session?.user){state.user=session.user;}});
+    db().auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"){
+        $("loginForm").classList.add("hidden");
+        $("forgotPasswordBtn").classList.add("hidden");
+        $("recoveryForm").classList.remove("hidden");
+        msg("loginMessage","");
+        msg("recoveryMessage","Enter and confirm your new password.");
+      }else if(session?.user){state.user=session.user;}
+    });
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

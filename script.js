@@ -40,8 +40,8 @@
     const rows=state.places.filter(p=>{
       const c=categoryName(p.category_id);
       const matchCat=state.category==="all"||p.category_id===state.category;
-      const searchable=[p.name,p.city,p.district,p.address,c,p.description].join(" ").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-      const terms=q.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/\\s+/).filter(Boolean);
+      const searchable=[p.name,p.city,p.district,p.address,c,p.description].join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const terms=q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").split(/\s+/).filter(Boolean);
       const matchText=!terms.length||terms.every(term=>searchable.includes(term));
       return matchCat&&matchText;
     });

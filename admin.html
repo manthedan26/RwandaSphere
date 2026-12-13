@@ -111,12 +111,12 @@
         <div class="section-heading"><div><p class="eyebrow">VISUAL STORYTELLING</p><h2>Photo studio</h2><p class="muted">Upload an institution cover photo or add an image to its gallery.</p></div></div>
         <form id="photoForm" class="panel photo-form stack">
           <label>Choose institution<select id="photoPlace" required><option value="">Choose an institution</option></select></label>
-          <label>Image file<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+          <label>Image files<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple required><small class="muted small">Select several photos together (up to 20 per batch). JPG, PNG and WebP are supported.</small></label>
           <label>Caption<input id="photoCaption" type="text" maxlength="160" placeholder="Describe this photo (optional)"></label>
           <label class="check-row"><input id="photoAsCover" type="checkbox" checked> Set as the institution's cover photo</label>
           <button class="btn btn-primary" type="submit">Upload photo</button>
           <p class="muted small">Use photos you own, have permission to use, or that are appropriately licensed. Maximum upload size is controlled by your Supabase bucket settings.</p>
-          <p id="photoMessage" class="notice" aria-live="polite"></p>
+          <p id="photoMessage" class="notice" aria-live="polite"></p><div id="uploadProgress" class="upload-progress" aria-live="polite"></div>
         </form>
         <div class="section-heading"><div><p class="eyebrow">LIBRARY</p><h2>Uploaded photos</h2></div></div>
         <div id="photoGallery" class="photo-grid"><div class="empty-state">Choose an institution to view its photos.</div></div>

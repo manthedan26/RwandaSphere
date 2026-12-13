@@ -148,7 +148,7 @@
       el.innerHTML='<option value="">Choose a place</option>'+state.places.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' — '+esc(p.city||p.district||"Rwanda")+'</option>').join("");
       if(state.places.some(p=>p.id===old))el.value=old;
     });
-    const districts=[...new Set(state.places.map(p=>p.district).filter(Boolean))].sort();
+    const districts=["Gasabo","Kicukiro","Nyarugenge","Bugesera","Gatsibo","Kayonza","Kirehe","Ngoma","Nyagatare","Rwamagana","Burera","Gakenke","Gicumbi","Musanze","Rulindo","Gisagara","Huye","Kamonyi","Muhanga","Nyamagabe","Nyanza","Nyaruguru","Ruhango","Karongi","Ngororero","Nyabihu","Nyamasheke","Rubavu","Rusizi","Rutsiro"];
     const el=$("districtSelect");if(el){const old=el.value;el.innerHTML='<option value="">Choose a district</option>'+districts.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join("");if(districts.includes(old))el.value=old;}
   }
   async function requireSignIn(messageId){

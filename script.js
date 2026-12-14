@@ -99,10 +99,19 @@
     $("detailSignIn")?.addEventListener("click",()=>{closeModal("detailModal");openAuth("signin");});
   }
   async function submitReview(e){
-    e.preventDefault();const message=$("reviewMessage");message.textContent="Submitting your review…";
+    e.preventDefault();const message=$("reviewMessage");message.textContent="Checking your sign-in…";
+    const {data:authData,error:authError}=await state.db.auth.getUser();
+    const signedInUser=authData?.user;
+    if(authError||!signedInUser){
+      state.user=null;renderUser();
+      message.textContent="Your sign-in session is missing or expired. Please sign in again, then submit your review.";
+      return;
+    }
+    state.user=signedInUser;
+    message.textContent="Submitting your review…";
     const files=Array.from($("reviewPhotos")?.files||[]);if(files.length>4){message.textContent="Choose no more than 4 photos.";return;}if(files.some(f=>!(["image/jpeg","image/png","image/webp"].includes(f.type))||f.size>5*1024*1024)){message.textContent="Each photo must be JPG, PNG or WebP and no larger than 5 MB.";return;}
     const photoUrls=[];try{for(const file of files){const safe=file.name.toLowerCase().replace(/[^a-z0-9._-]+/g,"-");const path=`${state.user.id}/${crypto.randomUUID()}-${safe}`;const {error:uploadError}=await state.db.storage.from("review-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(uploadError)throw uploadError;photoUrls.push(state.db.storage.from("review-photos").getPublicUrl(path).data.publicUrl);}}catch(uploadError){message.textContent="Photo upload failed: "+uploadError.message;return;}
-    const payload={place_id:state.selected.id,reviewer_id:state.user.id,rating:Number($("reviewRating").value),title:$("reviewTitle").value.trim()||null,comment:$("reviewComment").value.trim(),photo_urls:photoUrls,status:"pending",updated_at:new Date().toISOString()};
+    const payload={place_id:state.selected.id,reviewer_id:signedInUser.id,rating:Number($("reviewRating").value),title:$("reviewTitle").value.trim()||null,comment:$("reviewComment").value.trim(),photo_urls:photoUrls,status:"pending",updated_at:new Date().toISOString()};
     const {error}=await state.db.from("reviews").insert(payload);
     if(error){message.textContent=error.message;return;}
     message.textContent="Thank you. Your review has been submitted for moderation.";

@@ -66,7 +66,7 @@
     $("placeGrid").innerHTML='<div class="no-results"><h3>Discovering Rwanda…</h3><p>Loading places from the RwandaSphere directory.</p></div>';
     const [cats,places,reviews]=await Promise.all([
       state.db.from("categories").select("id,name,slug").order("name"),
-      state.db.from("places").select("id,name,slug,category_id,description,city,district,address,phone,website,email,cover_photo_path,status,opening_hours,services,last_info_confirmed_at,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(150),
+      state.db.from("places").select("id,name,slug,category_id,description,city,district,address,phone,website,email,cover_photo_path,status,opening_hours,services,last_info_confirmed_at,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(1000),
       state.db.from("reviews").select("id,place_id,reviewer_id,rating,title,comment,photo_urls,status,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(500)
     ]);
     if(cats.error)console.warn("Categories:",cats.error.message);

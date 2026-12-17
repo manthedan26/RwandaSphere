@@ -411,3 +411,39 @@ input::placeholder,textarea::placeholder{color:#66798a;opacity:1}
   .about-panel p,.about-copy p{font-size:14px}
   .footer p,.footer-links{font-size:12px}
 }
+
+
+/* Place cards: image first, all text beneath it (never beside it) */
+.category-place-grid .place-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  height:auto!important;
+  min-height:0!important;
+}
+.category-place-grid .place-image{
+  display:block!important;
+  width:100%!important;
+  height:225px!important;
+  min-height:225px!important;
+  flex:0 0 225px!important;
+}
+.category-place-grid .card-body{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:20px!important;
+}
+.category-place-grid .place-summary{
+  width:100%!important;
+  max-width:none!important;
+}
+@media(max-width:680px){
+  .category-place-grid .place-image{
+    height:205px!important;
+    min-height:205px!important;
+    flex-basis:205px!important;
+  }
+  .category-place-grid .card-body{padding:16px!important}
+}

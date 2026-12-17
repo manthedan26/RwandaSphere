@@ -339,3 +339,75 @@ footer,.footer{background:#123d75;color:#fff}
 @keyframes rs-bounce{to{transform:translateY(-4px) rotate(-7deg)}}
 @media(max-width:680px){.category-section{margin:19px 0 27px;padding:16px 13px 13px;border-radius:17px}.category-section-head{align-items:start}.category-place-grid .place-card{flex-basis:78vw;max-width:300px}.rs-mascot{right:12px;bottom:12px;width:54px;height:54px;border-radius:17px}.rs-mascot .mascot-face{font-size:27px}}
 @media(prefers-reduced-motion:reduce){.rs-mascot,.rs-mascot *,.category-place-grid .place-card{animation:none!important;transition:none!important}}
+
+
+/* Accessibility and complete-text readability update */
+:root{
+  --ink:#102b40;
+  --ink2:#203f55;
+  --muted:#4d6172;
+  --line:#d7e0e8;
+}
+body{color:#183247;font-size:16px}
+p{color:#344d61}
+.eyebrow{font-size:12px;letter-spacing:1.5px;color:#145b9b}
+.hero-copy{font-size:17px;line-height:1.85;color:#fff}
+.hero-note{font-size:13px;line-height:1.7;color:#fff}
+.trust-item{font-size:13px;color:#fff}
+.section-head p{font-size:15px;line-height:1.7;color:#40566b}
+.results-meta{font-size:13px;color:#40566b}
+.category-section-head h3{color:#102f49}
+.category-section-head p{font-size:13px;line-height:1.6;color:#40566b}
+.category-place-grid .place-card h3{font-size:21px;line-height:1.4;color:#102f49}
+.card-category{font-size:12px;letter-spacing:.06em;color:#075da8}
+.location{font-size:14px;line-height:1.6;color:#40566b}
+.rating{font-size:13px}
+.rating small{font-size:12px;color:#40566b}
+.place-summary{
+  display:block!important;
+  -webkit-line-clamp:unset!important;
+  -webkit-box-orient:initial!important;
+  overflow:visible!important;
+  min-height:0!important;
+  font-size:15px!important;
+  line-height:1.85!important;
+  color:#263f54!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+.card-foot>span{font-size:12px;color:#40566b}
+.text-link{font-size:13px;color:#075da8}
+.detail-description{font-size:16px;line-height:1.9;color:#263f54}
+.detail-meta{font-size:13px;color:#40566b;line-height:1.7}
+.review-item strong{font-size:14px;color:#183247}
+.review-item p{font-size:14px;line-height:1.8;color:#344d61}
+.review-form label,.auth-form label{font-size:13px;color:#183247}
+.feature-band p{font-size:14px;line-height:1.85;color:#e5eef5}
+.feature-points span{font-size:13px;color:#f2f7fb}
+.about-panel p,.about-copy p{font-size:15px;line-height:1.9;color:#344d61}
+.footer p{font-size:13px;line-height:1.8;color:#e0eaf2}
+.footer-links{font-size:13px;color:#f0f5fa}
+.copyright{font-size:12px;color:#c2d1dd;line-height:1.7}
+.social-copy strong{font-size:14px}
+.social-copy small{font-size:12px;color:#e0eaf2;overflow-wrap:anywhere}
+.category-chip{font-size:13px;color:#29465e}
+.btn,.see-all-btn{font-size:13px}
+input,select,textarea{color:#183247}
+input::placeholder,textarea::placeholder{color:#66798a;opacity:1}
+@media(max-width:680px){
+  body{font-size:15px}
+  .hero-copy{font-size:15px;line-height:1.8}
+  .hero-note{font-size:12px}
+  .trust-item{font-size:11px}
+  .section-head p{font-size:13px}
+  .category-section-head p{font-size:12px}
+  .category-place-grid .place-card h3{font-size:19px}
+  .location{font-size:13px}
+  .place-summary{font-size:14px!important;line-height:1.8!important}
+  .card-category{font-size:11px}
+  .text-link{font-size:12px}
+  .detail-description{font-size:15px}
+  .about-panel p,.about-copy p{font-size:14px}
+  .footer p,.footer-links{font-size:12px}
+}

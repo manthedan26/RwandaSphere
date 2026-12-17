@@ -63,6 +63,7 @@
     $("signOutButton").classList.toggle("hidden",!state.user);
   }
   async function load(){
+    window.RwandaSphereMascot?.("Loading places…",0);
     $("placeGrid").innerHTML='<div class="no-results"><h3>Discovering Rwanda…</h3><p>Loading places from the RwandaSphere directory.</p></div>';
     const [cats,places,reviews]=await Promise.all([
       state.db.from("categories").select("id,name,slug").order("name"),
@@ -80,6 +81,7 @@
       else (photoRows||[]).forEach(row=>{(state.photosByPlace[row.place_id]||(state.photosByPlace[row.place_id]=[])).push(row);});
     }
     renderCategories();renderPlaces();
+    window.RwandaSphereMascot?.("Ready!",700);
   }
   function openPlace(id){
     const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;
@@ -160,7 +162,24 @@
   }
   function closeModal(id){$(id).classList.remove("open");document.body.style.overflow="";}
 
+  function initTouchMascot(){
+    if(document.getElementById("rsMascot"))return;
+    const mascot=document.createElement("div");
+    mascot.id="rsMascot";mascot.className="rs-mascot";mascot.setAttribute("aria-live","polite");mascot.setAttribute("aria-label","RwandaSphere helper is working");
+    mascot.innerHTML='<span class="mascot-ring"></span><span class="mascot-face" aria-hidden="true">🤖</span><span class="mascot-caption">Working on it…</span>';
+    document.body.appendChild(mascot);
+    let timer;
+    window.RwandaSphereMascot=(label="Working on it…",duration=850)=>{
+      mascot.querySelector(".mascot-caption").textContent=label;
+      mascot.classList.add("is-active");clearTimeout(timer);
+      if(duration>0)timer=setTimeout(()=>mascot.classList.remove("is-active"),duration);
+    };
+    document.addEventListener("pointerdown",e=>{
+      if(e.target.closest("button,a,[role=button],input,select,textarea"))window.RwandaSphereMascot("One moment…",900);
+    },{passive:true});
+  }
   function init(){
+    initTouchMascot();
     const url=window.RWANDASPHERE_SUPABASE_URL,key=window.RWANDASPHERE_SUPABASE_ANON_KEY;
     if(!url||!key||url.includes("YOUR_")||key.includes("YOUR_")){$("placeGrid").innerHTML='<div class="no-results"><h3>Directory connection not configured</h3><p>Ask the platform administrator to complete the public Supabase configuration.</p></div>';return;}
     if(!window.supabase?.createClient){$("placeGrid").innerHTML='<div class="no-results"><h3>Connection library unavailable</h3><p>Please refresh when your internet connection is available.</p></div>';return;}

@@ -21,7 +21,7 @@
   function card(p){
     const cat=categoryName(p.category_id), photos=photosFor(p), first=photos[0], photo=first?photoUrl(first.path):"", avg=average(p.id), count=reviewCount(p.id);
     const description=String(p.description||"").trim();
-    const summary=description.length>145?description.slice(0,142).replace(/\\s+\\S*$/,"")+"…":description;
+    const summary=description;
     return `<article class="place-card">
       <div class="place-image">${photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(p.name)+'" onerror="this.style.display=&#39;none&#39;;this.nextElementSibling.classList.remove(&#39;hidden&#39;)">':''}
         <div class="photo-placeholder ${photo?'hidden':''}"><span class="placeholder-letter">${esc(categoryIcon(cat))}</span><small>Photo coming soon</small></div>
@@ -52,9 +52,7 @@
     const photoFirst=[...matches].sort((a,b)=>Number(photosFor(b).length>0)-Number(photosFor(a).length>0));
     const groups=state.category==="all"?state.categories.map(c=>({id:c.id,name:c.name,rows:photoFirst.filter(p=>p.category_id===c.id)})).filter(g=>g.rows.length):[{id:state.category,name:categoryName(state.category),rows:photoFirst}];
     $("placeGrid").innerHTML=groups.map(group=>{
-      const expanded=!!state.expandedCategories?.[group.id]||!!q;
-      const shown=expanded?group.rows:group.rows.slice(0,4),remaining=group.rows.length-shown.length;
-      return `<section class="category-section"><div class="category-section-head"><div><span class="eyebrow">Explore Rwanda</span><h3>${esc(group.name)}</h3><p>${group.rows.length} ${group.rows.length===1?"place":"places"} to discover</p></div>${remaining>0?`<button class="see-all-btn" data-show-category="${esc(group.id)}">See all ${group.rows.length} →</button>`:""}</div><div class="place-grid category-place-grid">${shown.map(card).join("")}</div></section>`;
+      return `<section class="category-section"><div class="category-section-head"><div><span class="eyebrow">Explore Rwanda</span><h3>${esc(group.name)}</h3><p>Showing all ${group.rows.length} ${group.rows.length===1?"place":"places"}</p></div></div><div class="place-grid category-place-grid">${group.rows.map(card).join("")}</div></section>`;
     }).join("");
   }
   function renderUser(){

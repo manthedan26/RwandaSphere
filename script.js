@@ -18,6 +18,36 @@
     photos.sort((a,b)=>Number(b.isCover)-Number(a.isCover));
     return photos;
   }
+  function placeShareUrl(p){
+    const url=new URL(window.location.href);
+    url.search="";url.hash="";url.searchParams.set("place",p.id);
+    return url.toString();
+  }
+  function shareText(p){
+    const description=String(p.description||"Discover this place in Rwanda on RwandaSphere.").trim();
+    return `Discover ${p.name} on RwandaSphere.\n${description}\n${placeShareUrl(p)}`;
+  }
+  function shareButtons(p,context="card"){
+    const url=placeShareUrl(p),message=shareText(p),encodedUrl=encodeURIComponent(url),encodedMessage=encodeURIComponent(message);
+    return `<section class="place-share place-share-${context}" aria-label="Share ${esc(p.name)}">
+      <div class="place-share-heading"><strong>Share this place</strong><span>${esc(p.name)}</span></div>
+      <div class="place-share-actions">
+        <a class="place-share-btn share-whatsapp" href="https://wa.me/?text=${encodedMessage}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(p.name)} on WhatsApp"><span aria-hidden="true">◉</span><b>WhatsApp</b></a>
+        <button class="place-share-btn share-tiktok" type="button" data-share-open="tiktok" data-place-id="${esc(p.id)}" aria-label="Copy ${esc(p.name)} link and open TikTok"><span aria-hidden="true">♪</span><b>TikTok</b></button>
+        <button class="place-share-btn share-instagram" type="button" data-share-open="instagram" data-place-id="${esc(p.id)}" aria-label="Copy ${esc(p.name)} link and open Instagram"><span aria-hidden="true">◎</span><b>Instagram</b></button>
+        <a class="place-share-btn share-facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedMessage}" target="_blank" rel="noopener noreferrer" aria-label="Share ${esc(p.name)} on Facebook"><span aria-hidden="true">f</span><b>Facebook</b></a>
+        <button class="place-share-btn share-copy" type="button" data-copy-place="${esc(p.id)}" aria-label="Copy ${esc(p.name)} link"><span aria-hidden="true">⧉</span><b>Copy link</b></button>
+      </div><span class="place-share-note" aria-live="polite"></span>
+    </section>`;
+  }
+  async function copyPlaceText(p,withDescription=true){
+    const text=withDescription?shareText(p):placeShareUrl(p);
+    try{await navigator.clipboard.writeText(text);return true;}
+    catch(error){
+      const field=document.createElement("textarea");field.value=text;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+      const copied=document.execCommand("copy");field.remove();return copied;
+    }
+  }
   function card(p){
     const cat=categoryName(p.category_id), photos=photosFor(p), first=photos[0], photo=first?photoUrl(first.path):"", avg=average(p.id), count=reviewCount(p.id);
     const description=String(p.description||"").trim();
@@ -32,7 +62,7 @@
       <div class="location">⌖ ${esc([p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</div>
       <div class="rating"><span class="stars">${avg? "★".repeat(Math.round(avg))+"☆".repeat(5-Math.round(avg)):"☆☆☆☆☆"}</span><b>${avg?avg.toFixed(1):"Not yet rated"}</b><small>(${count} ${count===1?"visitor review":"visitor reviews"})</small></div>
       <p class="place-summary">${esc(summary||"Discover this place in Rwanda. Explore its location, contact information and visitor details on RwandaSphere.")}</p>
-      <div class="card-foot"><span>${photos.length?photos.length+" "+(photos.length===1?"photo":"photos"):"Place information"}</span><button class="text-link" data-open-place="${esc(p.id)}">View details & photos →</button></div></div></article>`;
+      <div class="card-foot"><span>${photos.length?photos.length+" "+(photos.length===1?"photo":"photos"):"Place information"}</span><button class="text-link" data-open-place="${esc(p.id)}">View details & photos →</button></div>${shareButtons(p,"card")}</div></article>`;
   }
   function renderCategories(){
     const all=[{id:"all",name:"All places"}].concat(state.categories);
@@ -83,6 +113,7 @@
   }
   function openPlace(id){
     const p=state.places.find(x=>x.id===id);if(!p)return;state.selected=p;
+    const detailUrl=new URL(placeShareUrl(p));window.history.replaceState({},"",detailUrl.pathname+detailUrl.search);
     const photos=photosFor(p),avg=average(p.id),count=reviewCount(p.id),cat=categoryName(p.category_id);
     const list=state.reviews.filter(r=>r.place_id===p.id).slice(0,8);
     const website=p.website&&/^https?:\/\//i.test(p.website)?p.website:"";
@@ -92,6 +123,7 @@
       <div class="eyebrow">${esc(cat)}</div><div class="detail-meta"><span>⌖ ${esc([p.address,p.city,p.district].filter(Boolean).join(", ")||"Rwanda")}</span><span>★ ${avg?avg.toFixed(1)+" / 5":"Not rated yet"} · ${count} reviews</span></div>
       <p class="detail-description">${esc(p.description||"More information about this place will be added soon.")}</p>${p.opening_hours?'<div class="live-info"><strong>Opening hours</strong><span>'+esc(p.opening_hours)+'</span></div>':""}${p.services?'<div class="live-info"><strong>Services</strong><span>'+esc(p.services)+'</span></div>':""}
       <div class="detail-actions">${website?'<a class="btn btn-dark" href="'+esc(website)+'" target="_blank" rel="noopener noreferrer">Official website ↗</a>':""}${p.phone?'<a class="btn btn-outline" href="tel:'+esc(p.phone)+'">Call institution</a>':""}</div>
+      ${shareButtons(p,"detail")}
       <div class="review-block"><h3>Visitor reviews</h3>${list.length?list.map(r=>'<div class="review-item"><strong>'+esc(r.title||"Visitor review")+' · <span class="stars">'+ "★".repeat(Math.max(0,Math.min(5,Number(r.rating)||0)))+'</span></strong><p>'+esc(r.comment)+'</p>'+((r.photo_urls||[]).length?'<div class="review-photos">'+r.photo_urls.map(url=>'<img loading="lazy" src="'+esc(url)+'" alt="Visitor review photo">').join("")+'</div>':"")+'<small>'+new Date(r.created_at).toLocaleDateString()+'</small></div>').join(""):'<p class="detail-description">No approved reviews yet. You can be the first to share a helpful experience.</p>'}</div>
       <div class="review-form"><h3>Share your experience</h3>${state.user?'<form id="reviewForm"><label>Rating<select id="reviewRating" required><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select></label><label>Review title<input id="reviewTitle" maxlength="100" placeholder="Summarise your experience"></label><label>Your review<textarea id="reviewComment" required minlength="10" maxlength="1500" placeholder="Share useful details about your visit…"></textarea></label><label>Add photos (optional)<input id="reviewPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="muted">Up to 4 photos, JPG/PNG/WebP, max 5 MB each.</small></label><button class="btn btn-green" type="submit">Submit review</button><p id="reviewMessage" class="form-message"></p></form>':'<p class="detail-description">Sign in to submit a review. Reviews are checked before appearing publicly.</p><button class="btn btn-green" id="detailSignIn">Sign in to review</button>'}</div>`;
     $("detailModal").classList.add("open");document.body.style.overflow="hidden";
@@ -185,7 +217,8 @@
     $("searchInput").addEventListener("input",e=>{state.query=e.target.value.trim();renderPlaces();});
     $("searchForm").addEventListener("submit",e=>{e.preventDefault();state.query=$("searchInput").value.trim();renderPlaces();$("discover").scrollIntoView({behavior:"smooth"});});
     $("categoryFilters").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(!b)return;state.category=b.dataset.category;renderCategories();renderPlaces();});
-    $("placeGrid").addEventListener("click",e=>{const p=e.target.closest("[data-open-place]");if(p){openPlace(p.dataset.openPlace);return;}const more=e.target.closest("[data-show-category]");if(more){state.expandedCategories[more.dataset.showCategory]=true;renderPlaces();return;}if(e.target.id==="clearFilters"){state.category="all";state.query="";state.expandedCategories={};$("searchInput").value="";renderCategories();renderPlaces();}});
+    document.addEventListener("click",async e=>{const copy=e.target.closest("[data-copy-place],[data-share-open]");if(!copy)return;const place=state.places.find(x=>x.id===copy.dataset.copyPlace||x.id===copy.dataset.placeId);if(!place)return;const note=copy.closest(".place-share")?.querySelector(".place-share-note");const copied=await copyPlaceText(place,true);if(note)note.textContent=copied?"Place name, description and link copied.":"Could not copy automatically; please copy the page URL.";if(copy.dataset.shareOpen){window.open(copy.dataset.shareOpen==="tiktok"?"https://www.tiktok.com/":"https://www.instagram.com/","_blank","noopener,noreferrer");}});
+        $("placeGrid").addEventListener("click",e=>{const p=e.target.closest("[data-open-place]");if(p){openPlace(p.dataset.openPlace);return;}const more=e.target.closest("[data-show-category]");if(more){state.expandedCategories[more.dataset.showCategory]=true;renderPlaces();return;}if(e.target.id==="clearFilters"){state.category="all";state.query="";state.expandedCategories={};$("searchInput").value="";renderCategories();renderPlaces();}});
     $("authButton").addEventListener("click",()=>openAuth());
     $("authSwitch").addEventListener("click",()=>openAuth(state.authMode==="signin"?"signup":"signin"));
     $("authForgot").addEventListener("click",()=>openAuth("reset-request"));
@@ -202,7 +235,7 @@
       if(event==="PASSWORD_RECOVERY")openAuth("update-password");
     });
     $("year").textContent=new Date().getFullYear();
-    load().catch(err=>{$("placeGrid").innerHTML='<div class="no-results"><h3>We could not load the directory</h3><p>'+esc(err.message||"Please try again later.")+'</p></div>';});
+    load().then(()=>{const params=new URLSearchParams(window.location.search);const placeId=params.get("place");if(placeId)openPlace(placeId);}).catch(err=>{$("placeGrid").innerHTML='<div class="no-results"><h3>We could not load the directory</h3><p>'+esc(err.message||"Please try again later.")+'</p></div>';});
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

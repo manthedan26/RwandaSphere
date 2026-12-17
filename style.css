@@ -447,3 +447,33 @@ input::placeholder,textarea::placeholder{color:#66798a;opacity:1}
   }
   .category-place-grid .card-body{padding:16px!important}
 }
+
+
+/* Individual place sharing controls */
+.place-share{margin-top:16px;padding:13px 14px;border:1px solid #dce6ef;border-radius:15px;background:#f7faff;min-width:0}
+.place-share-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.place-share-heading strong{font-size:13px;font-weight:900;color:#17364c}
+.place-share-heading>span{font-size:11px;color:#526a7e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.place-share-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.place-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:8px 10px;border:1px solid transparent;border-radius:10px;text-decoration:none!important;font:800 11px 'DM Sans',sans-serif;cursor:pointer;transition:transform .16s,filter .16s;white-space:nowrap}
+.place-share-btn:hover{transform:translateY(-2px);filter:brightness(.97)}
+.place-share-btn:focus-visible{outline:3px solid #f2bd45;outline-offset:2px}
+.place-share-btn>span{font-size:16px;line-height:1}
+.share-whatsapp{background:#e5f7ed;color:#087443;border-color:#b9e7cb}
+.share-tiktok{background:#20242a;color:#fff;border-color:#20242a}
+.share-instagram{background:linear-gradient(110deg,#fff0d9,#f9dff0);color:#9b285e;border-color:#f0c9dc}
+.share-facebook{background:#e8f0ff;color:#1856a8;border-color:#cbdcff}
+.share-copy{background:#fff;color:#174b78;border-color:#cbd9e5}
+.place-share-note{display:block;min-height:0;margin-top:6px;color:#31566f;font-size:11px;line-height:1.45}
+.place-share-note:empty{display:none}
+.place-share-detail{margin:22px 0;padding:18px;background:#f5f9fd;border-color:#d4e2ee}
+.place-share-detail .place-share-heading strong{font-size:16px}
+.place-share-detail .place-share-heading>span{font-size:13px}
+.place-share-detail .place-share-btn{min-height:42px;padding:10px 14px;font-size:12px}
+@media(max-width:680px){
+  .place-share{padding:11px}
+  .place-share-actions{gap:6px}
+  .place-share-btn{flex:1 1 auto;min-width:calc(33.333% - 6px);padding:8px 7px;font-size:10px}
+  .place-share-detail .place-share-btn{min-width:calc(50% - 6px)}
+  .place-share-heading{align-items:flex-start;flex-direction:column;gap:3px}
+}
